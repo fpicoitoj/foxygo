@@ -3431,7 +3431,7 @@ function titleCard({intro,nm,lines,h}){
 const surround=document.getElementById('surround');
 function scenery(){
  if(!surround||surround===cv)return;
- const key=window.innerWidth>cv.clientWidth+40?view.el:'';
+ const key=screenSize()[0]>cv.clientWidth+40?view.el:'';
  if(surround.biome===key)return;
  surround.biome=key;surround.hidden=!key;
  if(key)drawBiome(surround.getContext('2d'),key,0,0,surround.width,surround.height,0,0)
@@ -3468,10 +3468,13 @@ function render(){
  if(title)titleCard(title);
  layout()
 }
+// Phones widen window.innerWidth to fit overflowing content (the 720 px canvas before fit), so the root element gives the real screen.
+function screenSize(){const d=document.documentElement;return d?.clientWidth?[d.clientWidth,d.clientHeight]:[window.innerWidth,window.innerHeight]}
 function fit(){
- H=round(clamp(W*window.innerHeight/window.innerWidth,1180,1800));layout();// no letterbox on phones: height follows the window
- const wide=window.innerWidth>window.innerHeight*.7;
- const r=min(window.innerWidth/W,(window.innerHeight-(wide?32:0))/H);
+ const [sw,sh]=screenSize();
+ H=round(clamp(W*sh/sw,1180,1800));layout();// no letterbox on phones: height follows the window
+ const wide=sw>sh*.7;
+ const r=min(sw/W,(sh-(wide?32:0))/H);
  k=clamp(r*(window.devicePixelRatio||1),.5,3);cv.width=round(W*k);cv.height=round(H*k);
  cv.style.width=floor(W*r)+'px';cv.style.height=floor(H*r)+'px';render()
 }
