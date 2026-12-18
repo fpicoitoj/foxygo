@@ -882,7 +882,6 @@ function shuffle(a,rand){
  return a
 }
 const copy=o=>JSON.parse(JSON.stringify(o));
-const weighted=(rand,list)=>{let x=rand()*list.reduce((a,b)=>a+b[1],0);for(const [k,w] of list)if((x-=w)<0)return k;return list[0][0]};
 const pc=x=>Math.round(x*100)+'%';
 // [name, colour, bonus per level, bonus text, article]; the 'sword' slot takes the name of the weapon the hero carries
 const gear={sword:['Espada','#ffcd88',[2,4,6],'de ataque','a'],guard:['Escudo','#8ddcff',[1,2,3],'de defesa física','o'],heart:['Coração','#ff8e9a',[10,20,30],'de vida máxima','o']};
@@ -915,7 +914,11 @@ function reson(r){
 }
 const fold=(src,k,c,v)=>{for(const s of src)if(s[k])v=s[k](c,v);return v};// modifier: each source maps v to a new v
 const fire=(src,k,c,a,b)=>{let n=0;for(const s of src)if(s[k])n+=s[k](c,a,b)||0;return n};// event: returns the sum of what the sources return
-const chanceOf=(r,ch)=>fold(hooks(r),'chance',r,ch);
+// Risky encounters show the base odds; choose() rolls them adjusted (Dota PRD / XCOM aim assist style): r.luck = expected
+// minus real successes (±2, used ±.2) pulls back to the average, low HP adds up to +20 points, and r.badStreak of 2 bad
+// results (failures or bad-luck days) makes the next roll a sure success. The bank counts the base odds, so help is paid back.
+const baseChance=(r,ch)=>fold(hooks(r),'chance',r,ch);
+const chanceOf=baseChance;
 // Evolution branches: BR[item][element] = {v:[level 4, level 5], text(x,t,o)}; t = 0 at level 4, 1 at level 5, x = o.v[t].
 // sword veneno: share of the weapon's damage per second as poison (3 s); sombra: share of the blow healed; ferro: extra physical share; gelo: freeze chance too.
 // guard: res = damage type cut by GR[t]; veneno: poison per second on the attacker (3 s); sombra: energy per blow taken; ferro: defense factor.
@@ -971,7 +974,9 @@ const paths=Object.keys(biomes).filter(b=>b!=='neutro');
 // cold iron hurts shadows, shadow beats poison). Neutro (physical) is never changed.
 const beats={fogo:'gelo',gelo:'fogo',veneno:'ferro',ferro:'sombra',sombra:'veneno'};
 const mult=(e,b)=>e==='neutro'||b==='neutro'?1:e===b?.5:beats[e]===b?2:1;
-const odds=[['fight',35],['chest',15],['event',25],['rest',10],['bad',7],['good',8]];
+// Open steps draw their day type from a shuffled bag with these counts (r.bag), refilled when empty: every 20 open days
+// hold exactly 1 bad-luck day, 2 good-luck days, 7 fights and so on, so neither luck comes in long streaks (advance() may reorder at low HP).
+const odds=[['fight',7],['chest',3],['event',5],['rest',2],['bad',1],['good',2]];
 // b = biome: the step before the first boss is always a campfire (cuts early deaths by bad luck)
 const kind=(s,b)=>s%10===0?'boss':s%4===0?'fight':b===1&&s===9?'rest':'?';
 const timeline=r=>[1,2,3,4].map(k=>{const s=(r.step+k-1)%10+1;return [s,kind(s,r.biome)]});
@@ -993,7 +998,7 @@ const T={grow:1.28,resAtk:[0,0,.15,.35,.5],resHp:[0,0,.1,.2,.3],resGrow:.14,hp:3
  bossEvery:55,bossFirst:30,rootHeal:.08,freeze:12,erupt:1.2,eruptBurn:.15,shell:40,shellCut:.3,cloud:.3,drainX:1.2,bossDrain:25,bossHealCap:.5};
 const abil=Object.fromEntries(Object.entries(biomes).map(([k,b])=>[k,b[4].abil]));
 function begin(seed){
- return {seed,day:0,biome:1,step:0,el:'neutro',lvl:1,xp:0,hp:40,plus:{hp:0,atk:0},kit:{},sp:'golpe',spLv:0,wpn:'espada',rel:[],pend:[],log:[],dead:false,picks:0,lv:{}}
+ return {seed,day:0,biome:1,step:0,el:'neutro',lvl:1,xp:0,hp:40,plus:{hp:0,atk:0},kit:{},sp:'golpe',spLv:0,wpn:'espada',rel:[],pend:[],log:[],dead:false,picks:0,lv:{},luck:0,bag:[],badStreak:0}
 }
 // Biome level: r.lv[b] = times entered. The current biome is at its level (1 if never counted: the start or an old save);
 // any other biome is met one level above its count.
@@ -1223,8 +1228,11 @@ function choose(r,i){
   const m=maxHp(r);r.el=ways(p)[i];r.biome++;r.hp+=maxHp(r)-m;r.step=0;r.lv=r.lv||{};r.lv[r.el]=(r.lv[r.el]||0)+1;// max HP grows with resonance at each boss cleared
   say(r,'Entraste '+biomes[r.el][3]+' '+biomes[r.el][0]+' (nível '+blv(r)+'). '+biomes[r.el][1]+'.')
  }else{
-  const [,ch,ok,fail]=events[p.id][1][i],rand=rng(r.seed*23+r.day*389+r.picks);
-  say(r,(!ch||rand()<chanceOf(r,ch)?ok:fail)(r,chips),chips)
+  const [,ch,ok,fail]=events[p.id][1][i],rand=rng(r.seed*23+r.day*389+r.picks),base=baseChance(r,ch),lim=(x,a,b)=>Math.min(b,Math.max(a,x));let win=true;
+  if(ch){// app.js owns the global clamp (shared script scope), hence lim
+   const odd=(r.badStreak||0)>=2?1:lim(base+lim(r.luck||0,-.2,.2)+.4*Math.max(0,.5-r.hp/maxHp(r)),.1,.9);// never 3 bad results in a row
+   win=rand()<odd;r.luck=lim((r.luck||0)+base-(win?1:0),-2,2);r.badStreak=win?0:(r.badStreak||0)+1}
+  say(r,(win?ok:fail)(r,chips),chips)
  }
  ready(r);return true
 }
@@ -1233,7 +1241,13 @@ function advance(r){
  r.day++;r.step++;
  const rand=rng(r.seed*131+r.day*7547),chips=[];
  let type=kind(r.step,r.biome),sim=null;
- if(type==='?')type=weighted(rand,odds);
+ if(type==='?'){
+  const fill=()=>{if(!r.bag?.length)r.bag=shuffle(odds.flatMap(([k,n])=>Array(n).fill(k)),rand)};
+  fill();const f=r.hp/maxHp(r);type=r.bag.pop();
+  // mercy: a bad-luck day goes back into the bag (postponed, never lost) on a bad streak or low HP; a campfire comes first when HP is very low
+  if(type==='bad'&&((r.badStreak||0)>=2||f<.35)){fill();r.bag.splice(Math.floor(rand()*r.bag.length),0,type);type=r.bag.pop()}// below the top token, so it is not drawn again now
+  if(f<.3&&type!=='rest'){const k=r.bag.lastIndexOf('rest');if(k>=0){r.bag[k]=type;type='rest'}}
+  if(type==='bad')r.badStreak=(r.badStreak||0)+1;else if(type==='good')r.badStreak=0}
  if(type==='fight'||type==='boss'){
   const foes=pack(r,type==='boss'),f=foes[0],n=foes.length,many='Encontraste '+n+' inimigos e ',duo=f.boss&&n>1;sim=battle(r,foes);
   chips.push(['−'+(r.hp-sim.hp)+' de vida','bad']);r.hp=sim.hp;
@@ -2702,7 +2716,7 @@ function play(res,before,fresh,st0){
  }else if(type==='chest'){
   chestScene(run.pend[0],W0,reveal)
  }else if(type==='rest'){seq.scenery='fire';cue(W0,()=>{prop={type:'fire',at:ft}});cue(W0+.45,()=>reveal());seq.end=W0+1.5}
- else if(type==='bad'){cue(W0,()=>{prop={type:['root','rain','crow'][luck.bad.findIndex(e=>e[0]===fresh[0].text)],at:ft};SND.play('hurt');show('Azar!',P.dmg);flashOn(P.dmg,.35);reveal()});seq.end=W0+1.1}
+ else if(type==='bad'){cue(W0,()=>{prop={type:['root','rain','crow'][luck.bad.findIndex(e=>e[0]===fresh[0].text)],at:ft};SND.play('hurt');show('Má sorte!',P.dmg);flashOn(P.dmg,.35);reveal()});seq.end=W0+1.1}
  else if(type==='good'){cue(W0,()=>{prop={type:['berries','eremita','stone'][luck.good.findIndex(e=>e[0]===fresh[0].text)],at:ft};SND.play('chest');show('Sorte!',P.gold);flashOn(P.gold,.3);burst(HX,GY-hs*11,24,P.gold,300,{type:'spark',add:true});reveal()});seq.end=W0+1.2}
  else{cue(W0,()=>{prop={type:run.pend[0].id,at:ft};reveal()});seq.end=W0+.6}
  seq.cues.sort((a,b)=>a.at-b.at)
