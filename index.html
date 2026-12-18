@@ -2319,7 +2319,8 @@ const SX=0,SY=0,SW=720,HX0=170;// HX0 = walking hero x; in a fight HX eases to t
 let HX=HX0,H=1280,SH,GY,hs,FX,RY,RH,DY,DH,BY,BH;
 const foeTop={slime:24,bat:42,stag:64,golem:62,spider:47,knight:45,toad:27,ghost:48};// idle height including flight, plus clearance for the slime and stag winding up
 function layout(height=round(H*.475)){
- SH=height;GY=round(SY-30+(SH+60)*.84);hs=min(6,max(3,round(SH*.22/28)));FX=476;// hero ~22% of the scene (≈28 visible rows), feet on the ground lane (art.js horizon at .66)
+ SH=height;GY=round(SY-30+(SH+60)*.84);FX=476;// feet on the ground lane (art.js horizon at .66)
+ hs=min(6,max(3,round(H*.475*.22/28)));// hero ~22% of the default scene (≈28 visible rows): cards that shorten the scene must not zoom the cast
  RY=SH;RH=104;BH=108;BY=H-BH-32;DY=RY+RH+14;DH=BY-22-DY
 }
 layout();
@@ -2905,7 +2906,9 @@ function halo(x,y,w,h,color,intensity){
  const l=g.createRadialGradient(0,0,0,0,0,1);l.addColorStop(0,color);l.addColorStop(1,color+'00');
  g.globalAlpha*=intensity;g.fillStyle=l;g.fillRect(-1,-1,2,2);g.restore()
 }
+let drawn={};// layout the scene was last drawn with (test handle)
 function scene(){
+ drawn={SH,hs};
  g.save();g.beginPath();g.rect(SX,SY,SW,SH);g.clip();
  g.translate(rnd(-1,1)*shake,rnd(-1,1)*shake);
  drawBiome(g,view.el,SX-30,SY-30,SW+60,SH+60,now,scrollX);
@@ -3471,7 +3474,7 @@ function render(){
 // Phones widen window.innerWidth to fit overflowing content (the 720 px canvas before fit), so the root element gives the real screen.
 function screenSize(){const d=document.documentElement;return d?.clientWidth?[d.clientWidth,d.clientHeight]:[window.innerWidth,window.innerHeight]}
 function fit(){
- const [sw,sh]=screenSize();
+ const [sw,sh]=screenSize();if(!sw||!sh)return;// a hidden tab can start at 0x0: wait for the resize event
  H=round(clamp(W*sh/sw,1180,1800));layout();// no letterbox on phones: height follows the window
  const wide=sw>sh*.7;
  const r=min(sw/W,(sh-(wide?32:0))/H);
@@ -3514,7 +3517,7 @@ function frame(time){const rdt=prev?clamp((time-prev)/1000,0,.05):0;prev=time;up
 if(data.run){run=data.run;startBest={best:data.best,deep:data.deep||1};syncView();shownProg=view.prog;tl.step=view.step;if(run.dead)deathAt=now-5}else fresh();
 fit();requestAnimationFrame(frame);
 // Test and debug handle.
-globalThis.JOR={get run(){return run},get data(){return data},get speed(){return speed},get areas(){return areas},get busy(){return !!seq||settling()},get fighting(){return fighting()},get paused(){return paused},get seq(){return seq},dbg:{healFx,hitFx,statFx,foe,held,view},
+globalThis.JOR={get run(){return run},get scale(){return drawn},get data(){return data},get speed(){return speed},get areas(){return areas},get busy(){return !!seq||settling()},get fighting(){return fighting()},get paused(){return paused},get seq(){return seq},dbg:{healFx,hitFx,statFx,foe,held,view},
  get shown(){return run.log.filter(e=>!hidden.has(e)).length},fresh,render,skip,go,opt,step:update};
 })();
 </script></body></html>
