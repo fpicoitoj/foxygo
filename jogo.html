@@ -44,7 +44,7 @@ pt:{
  'camp.enter':'Entrar','camp.forja':'Forja','camp.boss':'Guardião: {n}','camp.bossA':'Guardiã: {n}','forja.fox':'Ataque {a} · Vida {h} · Defesa {d}',
  'forja.g.espada':'Espada','forja.g.raposa':'Raposa','forja.g.armas':'Armas','forja.rit0':'Golpe a cada 0,9 s','forja.rit1':'Golpe a cada 0,8 s',
  'end.beaten':'{nm} vencido','end.reached':'{nm} · chegaste ao dia {d} de 10','end.coins':'+{n} moedas nesta expedição',
- 'end.total':'Total no acampamento · {n} moedas','end.newCh':'Novo capítulo: {nm}','end.repeat':'Repetir este capítulo: nível {l}',
+ 'end.total':'Total no acampamento · {n} moedas','end.newCh':'Novo capítulo: {nm}','end.newPw':'Novos poderes: {e}','forja.lock':'Vence o capítulo {n}','end.repeat':'Repetir este capítulo: nível {l}',
  'end.open':'Capítulo {n} já está aberto','end.beat':'Vence o guardião para abrir o capítulo {n}',
  'end.gift':'Nova dádiva · {r}','end.found':'Descobriste {c}','end.kills':'{n} inimigos vencidos','end.kill1':'1 inimigo vencido',
  'end.campSub':'Comprar melhorias e escolher o capítulo','end.forja':'Ir à Forja','end.goOn':'Continuar para {a} {nm}','end.goOnSub':'+{c}% moedas · cura {h}% · inimigos mais fortes','end.back':'Voltar ao acampamento','end.backSub':'Comprar na Forja','hud.chain':'Corrente {n} · moedas +{p}%','tip.ok':'Percebi','tip.0':'Avança sala a sala até ao guardião.','tip.1':'Os poderes disparam sozinhos nas lutas. Escolhe-os quando sobes de nível.','tip.2':'Ganhas moedas mesmo se perderes. No acampamento, a Forja torna-te mais forte.','end.retry':'Tentar de novo'
@@ -81,7 +81,7 @@ en:{
  'camp.enter':'Enter','camp.forja':'Forge','camp.boss':'Guardian: {n}','camp.bossA':'Guardian: {n}','forja.fox':'Attack {a} · Health {h} · Defence {d}',
  'forja.g.espada':'Sword','forja.g.raposa':'Fox','forja.g.armas':'Weapons','forja.rit0':'A blow every 0.9 s','forja.rit1':'A blow every 0.8 s',
  'end.beaten':'{nm} beaten','end.reached':'{nm} · you reached day {d} of 10','end.coins':'+{n} coins this run',
- 'end.total':'Camp total · {n} coins','end.newCh':'New chapter: {nm}','end.repeat':'Replay this chapter: level {l}',
+ 'end.total':'Camp total · {n} coins','end.newCh':'New chapter: {nm}','end.newPw':'New powers: {e}','forja.lock':'Win chapter {n}','end.repeat':'Replay this chapter: level {l}',
  'end.open':'Chapter {n} is already open','end.beat':'Beat the guardian to open chapter {n}',
  'end.gift':'New gift · {r}','end.found':'You found {c}','end.kills':'{n} foes beaten','end.kill1':'1 foe beaten',
  'end.campSub':'Buy upgrades and pick a chapter','end.forja':'Go to the Forge','end.goOn':'Go on to {nm}','end.goOnSub':'+{c}% coins · heal {h}% · tougher foes','end.back':'Back to camp','end.backSub':'Shop at the Forge','hud.chain':'Chain {n} · coins +{p}%','tip.ok':'Got it','tip.0':'Go room by room to the guardian.','tip.1':'Powers fire on their own in fights. Pick them when you level up.','tip.2':'You earn coins even if you lose. At the camp, the Forge makes you stronger.','end.retry':'Try again'
@@ -1196,17 +1196,21 @@ const chapters=['neutro','fogo','gelo','ferro','veneno','sombra'];
 // faca/machado/martelo unlock a weapon, kept in camp.arms. 4B camp: v 2, rit, slot, arms and wpn (the weapon chosen to leave with).
 const shop={atk:['Ferreiro','+1 de ataque',50,1],rit:['Ferreiro','Ritmo da Espada: golpe a cada 0,9 s, depois 0,8 s',75,1,,2],
  slot:['Ferreiro','+1 encaixe de poder',40,1,,3],hp:['Curandeiro','+5 de vida máxima',35,5],def:['Armaria','+1 de defesa',75,1,'Tira 1 a cada golpe, até metade'],
- faca:['Armeiro','Desbloqueia a Faca',40,1,,1],machado:['Armeiro','Desbloqueia o Machado',60,1,,1],martelo:['Armeiro','Desbloqueia o Martelo',90,1,,1]};
+ faca:['Armeiro','Desbloqueia a Faca',40,1,,1,1],machado:['Armeiro','Desbloqueia o Machado',60,1,,1,2],martelo:['Armeiro','Desbloqueia o Martelo',90,1,,1,3]};
+// [6] on a weapon: the chapter that must be won before it can be bought.
+const locked=(camp,k)=>(camp.open|0)<=(shop[k]?.[6]|0);
+// Power elements open one per first guardian win, in chapter order (neutro is always open). Derived from camp.open, so old saves need no new field.
+const PEL=['fogo','gelo','ferro','veneno','sombra'],pels=camp=>PEL.slice(0,Math.max(1,camp?.open|0));
 T.price=1.5;T.lvAtk=.05;T.lvHp=.03;// 4B growth: +5% damage at odd levels, +3% max life at even levels
 // 4B (v 5) balance: atk5 = the fox's base attack (v 4 has 5 plus the pieces), foeHp5 = foe life per chapter, bossHp5 = the guardian's life (v 4: bossHp)
 T.atk5=20;T.wx5={machado:1.9,faca:.52};// wx5: v 5 damage factor per weapon (v 4 keeps weapons[k][3])
-T.foeHp5=[3.5,3.35,3.8,2.9,5.25,5.2];T.bossHp5=2.26;// foeHp5 for chapters 2-6 tuned with the career camp (node sim4.cjs career): Ferro lower as its armour blunts the Machado, 5 and 6 meet a full camp
-T.coin={foe:5,chest:10,elite:20,boss:50};
-const newCamp=()=>({v:2,coins:0,atk:0,hp:0,def:0,rit:0,slot:0,arms:[],wpn:'espada',open:1,wins:{},earned:0,runs:0});
+T.foeHp5=[3.0,3.95,3.2,2.35,4.9,4.5];T.bossHp5=2.26;// tuned 21 dez with powers opened by element and weapons gated by chapter: ch1 sensible ~85% fresh, chapters 2-6 ~50-60% with the p50 career camp (node sim4.cjs career 200 500). Ferro lower as its armour blunts the Espada and Machado
+T.coin={foe:5,chest:10,elite:20,boss:50,combo:15};// combo: once per save, the first time each power combo comes alive
+const newCamp=()=>({v:2,coins:0,atk:0,hp:0,def:0,rit:0,slot:0,arms:[],wpn:'espada',open:1,wins:{},earned:0,runs:0,combos:[]});
 const campLv=(camp,k)=>weapons[k]?+!!camp.arms?.includes(k):camp[k]||0;
 const price=(camp,k)=>Math.round(shop[k][2]*T.price**campLv(camp,k)/5)*5;
 function buy(camp,k){
- if(!shop[k]||campLv(camp,k)>=(shop[k][5]??Infinity)||!Number.isInteger(camp.coins)||camp.coins<price(camp,k))return false;
+ if(!shop[k]||campLv(camp,k)>=(shop[k][5]??Infinity)||locked(camp,k)||!Number.isInteger(camp.coins)||camp.coins<price(camp,k))return false;
  camp.coins-=price(camp,k);if(weapons[k])camp.arms=[...(camp.arms||[]),k];else camp[k]=campLv(camp,k)+1;return true
 }
 // Pure: the camp with weapon w chosen, or the same camp when w is locked.
@@ -1215,7 +1219,7 @@ const pickWpn=(camp,w)=>w==='espada'||weapons[w]&&camp.arms?.includes(w)?{...cam
 const chapterLevel=(camp,ch)=>1+Math.min(2,camp?.wins?.[ch]||0);
 // Starts a run in chapter ch with the camp's upgrades; the gift draft is the first choice, as in adventure().
 function expedition(seed,book={},camp=newCamp(),ch=0,v){
- const r=adventure(seed,book,v);if(r.powers)r.slots=3+(camp.slot|0);
+ const r=adventure(seed,book,v,pels(camp));if(r.powers){r.slots=3+(camp.slot|0);r.combos=[...(camp.combos||[])]}
  ch=Math.max(0,Math.min(chapters.length-1,ch|0));
  Object.assign(r,{ch,biome:ch+1,el:chapters[ch],lv:{[chapters[ch]]:chapterLevel(camp,ch)},def:camp.def||0});
  r.plus.atk=(camp.atk||0)*shop.atk[3];r.plus.hp=(camp.hp||0)*shop.hp[3];r.hp=maxHp(r);
@@ -1228,6 +1232,7 @@ function settle(camp,r){
  r.banked=true;const n=r.coins||0,open=camp.open;camp.coins+=n;camp.earned=(camp.earned||0)+n;camp.runs=(camp.runs||0)+1;
  if(r.won){const ch=r.ch??Math.max(0,chapters.indexOf(r.el));camp.wins[ch]=(camp.wins[ch]||0)+1;camp.open=Math.max(camp.open,Math.min(chapters.length,ch+2))}
  r.unlock=camp.open>open?camp.open-1:-1;// the chapter this run opened, for the summary
+ if(r.combos)camp.combos=[...new Set([...(camp.combos||[]),...r.combos])];
  return true
 }
 // 4B: after a guardian the run may go on to the next chapter (DECISOES-4B, "Continuar depois do guardião"). Its coins were banked at the win (settle),
@@ -1239,7 +1244,7 @@ function goOn(r,camp){
  if(!canGoOn(r))return null;
  const n=copy(r),ch=(r.ch|0)+1,chain=(r.chain|0)+1;
  Object.assign(n,{ch,biome:ch+1,el:chapters[ch],lv:{[chapters[ch]]:chapterLevel(camp,ch)},chain,seed:Math.floor(rng(r.seed*97+chain*7919)()*2147483647),
-  day:0,step:0,won:false,banked:false,coins:0,reroll:1,pend:[],badStreak:0});
+  day:0,step:0,won:false,banked:false,coins:0,reroll:1,pend:[],badStreak:0});if(n.els)n.els=pels(camp);
  delete n.unlock;delete n.archived;delete n.elite;
  const m=maxHp(n);n.hp=Math.min(m,n.hp+Math.round(m*T.chainHeal));
  return n
@@ -1255,6 +1260,7 @@ function migrate(d){
  const int=(x,a)=>Number.isSafeInteger(x)&&x>=0?x:a,camp=Object.assign(newCamp(),d.v===4&&d.camp&&typeof d.camp==='object'?d.camp:{},{v:2});
  for(const k of ['coins','atk','hp','def','earned','runs'])camp[k]=int(camp[k],0);
  for(const k of ['rit','slot'])camp[k]=int(camp[k],0)<=shop[k][5]?int(camp[k],0):0;
+ camp.combos=Array.isArray(camp.combos)?[...new Set(camp.combos)].filter(id=>PCOMBOS[id]):[];
  camp.arms=Array.isArray(camp.arms)?[...new Set(camp.arms)].filter(w=>w!=='espada'&&weapons[w]):[];
  if(pickWpn(camp,camp.wpn)===camp)camp.wpn='espada';
  camp.open=d.v!==4?Math.max(1,Math.min(chapters.length,int(d.deep,1))):int(camp.open,0)>=1&&camp.open<=chapters.length?camp.open:1;// 3.0: as far as its fox went
@@ -1421,6 +1427,7 @@ const PCOMBOS={
 const PFX={faisca:'dano',brasa:'dano',fenix:'cura',geada:'congela',estalactite:'dano',escudogelo:'escudo',peconha:'veneno',espinho:'veneno',seiva:'cura',
  sanguessuga:'cura',colheita:'cura',eclipse:'dano',atordoar:'atordoa',pesada:'dano',bastiao:'escudo',carga:'energia',pena:'dano',eco:'dano',
  combustao:'dano',vapor:'dano',estilhaco:'dano',sede:'cura',asa:'energia',praga:'veneno',forja:'dano',apogeu:'energia'};
+const popen=(r,id)=>!r.els||POWERS[id].el==='neutro'||r.els.includes(POWERS[id].el);
 const rankOf=(r,id)=>Math.max(0,Math.min(3,r.powers?.[id]|0));
 // Powers per element (neutro does not count): {fogo:2,…}
 function powerRes(r){const n={};for(const id in POWERS){const e=POWERS[id].el;if(e!=='neutro'&&rankOf(r,id))n[e]=(n[e]||0)+1}return n}
@@ -1597,10 +1604,12 @@ for(const f of Object.values(feats)){
  const id=f.id;
  f.icon=specials[id]?'sp_'+id:id;
 }
-function adventure(seed,book={},v){
+// els: the open power elements (none: all, as in runs saved before they were gated)
+function adventure(seed,book={},v,els){
  const r=begin(seed,v),rand=rng(seed*53+7);
- if(r.powers){// the 4B gift: three rank I powers of three different elements
-  const seen=new Set(),ps=shuffle(Object.keys(POWERS),rand).filter(id=>!seen.has(POWERS[id].el)&&seen.add(POWERS[id].el)).slice(0,3);
+ if(r.powers){// the 4B gift: three rank I powers, of three different elements while the open ones allow
+  if(els)r.els=els;
+  const seen=new Set(),all=shuffle(Object.keys(POWERS).filter(id=>popen(r,id)),rand),ps=all.filter(id=>!seen.has(POWERS[id].el)&&seen.add(POWERS[id].el)).concat(all).filter((id,i,a)=>a.indexOf(id)===i).slice(0,3);
   r.pend.push({type:'gift',cards:ps.map(id=>({kind:'pnew',id,n:1})),newIds:[]});return r
  }
  const pool=['pena','dente','gelo','sombra',...(book.feats||[]).map(k=>feats[k]?.id).filter(Boolean)];
@@ -1662,7 +1671,7 @@ function pdraw(r,n,k=1){
  const take=list=>{const w=list.map(id=>own.includes(id)?3:pweight(r,id));let t=w.reduce((a,b)=>a+b,0)*rand();
   const id=list.find((id,j)=>(t-=w[j])<0)??list[list.length-1];used.add(id);
   return own.includes(id)?{kind:'pup',id,n:k}:full?{kind:'pswap',id,out:pout(r),n:k}:{kind:'pnew',id,n:k}};
- const low=()=>own.filter(id=>rankOf(r,id)<3&&!used.has(id)),fresh=()=>Object.keys(POWERS).filter(id=>!own.includes(id)&&!used.has(id));
+ const low=()=>own.filter(id=>rankOf(r,id)<3&&!used.has(id)),fresh=()=>Object.keys(POWERS).filter(id=>popen(r,id)&&!own.includes(id)&&!used.has(id));
  if(low().length)c.push(take(low()));
  if(fresh().length&&c.length<n)c.push(take(fresh()));
  while(c.length<n&&low().length+fresh().length)c.push(take(low().concat(fresh())));
@@ -1813,6 +1822,7 @@ function choose(r,i,out){
  const p=r.pend.shift(),chips=[];r.picks++;
  if(p.cards){
   const c=p.cards[i];if(PK[c.kind])papply(r,c,out??c.out,chips);else apply(r,c,chips);if(p.type==='chest'&&!p.elite)coin(r,T.coin.chest,chips);
+  if(r.combos)for(const id of powerCombos(r))if(!r.combos.includes(id)){r.combos.push(id);chips.push([pe('Combinação nova: ','New combo: ')+PCOMBOS[id][isEn()?'en':'name'],'item']);coin(r,T.coin.combo,chips)}
   if(p.type==='gift'){if(!r.powers)r.gift=c.id}
   else say(r,(p.type==='level'?pe('Nível '+r.lvl+': escolheste ','Level '+r.lvl+': you picked '):p.type==='relic'?pe('O guardião deixou ','The guardian left '):pe('Do baú tiraste ','From the chest you took '))+list[2][i][0]+'.',chips)
  }else if(p.type==='fork'){
@@ -2004,7 +2014,7 @@ if(typeof module!=='undefined')module.exports={RAMOS,RAMO,ramo,reson,rng,shuffle
 if(typeof module!=='undefined')module.exports.routeMark=routeMark;
 if(typeof module!=='undefined')Object.assign(module.exports,{adventure,gifts,feats});
 if(typeof module!=='undefined')Object.assign(module.exports,{combos,activeCombos,previewCombos,POWERS,PCOMBOS,PFX,HITW,powerSrc,powerRes,powerCombos,pdraw,pvalid,pout,pweight,reroll,rankOf,PK,ready,gain});
-if(typeof module!=='undefined')Object.assign(module.exports,{EN,foeName,elName,chapters,shop,newCamp,campLv,pickWpn,price,buy,chapterLevel,expedition,settle,canGoOn,goOn,coin,migrate,routeMark,landmark});
+if(typeof module!=='undefined')Object.assign(module.exports,{EN,foeName,elName,chapters,shop,newCamp,campLv,pickWpn,price,buy,locked,PEL,pels,popen,chapterLevel,expedition,settle,canGoOn,goOn,coin,migrate,routeMark,landmark});
 </script>
 <script>'use strict';
 // Vale do Carvalho · Jornada — scene + UI art. Globals: drawBiome, drawHero, drawEnemy, drawIcon, ICONS,
@@ -4472,7 +4482,7 @@ function coinBadge(x,y,n,size=26,paper=false){
 const sold=k=>shop[k][0]+' · '+shop[k][1],ARMS=Object.keys(weapons),capped=k=>campLv(camp,k)>=(shop[k]?.[5]??Infinity);
 // The cheapest upgrade: what the coins buy now, or how many are missing.
 function nextBuy(){
- const k=Object.keys(shop).filter(k=>!capped(k)).sort((a,b)=>price(camp,a)-price(camp,b))[0],p=price(camp,k);
+ const k=Object.keys(shop).filter(k=>!capped(k)&&!locked(camp,k)).sort((a,b)=>price(camp,a)-price(camp,b))[0],p=price(camp,k);
  return camp.coins>=p?[tx('camp.canBuy',{s:sold(k)}),tx('camp.coinsP',{n:p}),true]:[tx('camp.needFor',{n:p-camp.coins}),sold(k),false]
 }
 let campSel=null,campMsg=null;
@@ -4493,7 +4503,7 @@ let forjaOpen=false;
 // Forja weapon line, as multipliers of the sword: damage per blow, seconds per blow, damage per second, energy per blow (when not ×1)
 const armTxt=w=>{const a=weapons[w],x=T.wx5[w]??a[3],sec=(a[2]-(w==='espada'?min(shop.rit[5],camp.rit|0):0))/10,e=a[6]??1,n=v=>String(+v.toFixed(2)).replace('.',isEn()?'.':',');
  return [tx('arm.dmg')+' ×'+n(x),n(sec)+' s',tx('arm.dps',{n:round(attack(expedition(1,{},camp,campCh()))*x/sec)}),...(e!==1?[tx('arm.en')+' ×'+n(e)]:[]),...(a[5]?.pierce?[tx('arm.pierce')]:[])].join(' · ')};
-const affordable=()=>Object.keys(shop).filter(k=>!capped(k)&&!(weapons[k]&&campLv(camp,k))&&camp.coins>=price(camp,k)).length;
+const affordable=()=>Object.keys(shop).filter(k=>!capped(k)&&!locked(camp,k)&&!(weapons[k]&&campLv(camp,k))&&camp.coins>=price(camp,k)).length;
 function campScreen(){
  const ch=campCh(),el=chapters[ch],sh=round(H*.19),gy=sh-20,fx=470;
  g.save();g.beginPath();g.rect(0,0,W,sh);g.clip();
@@ -4569,9 +4579,9 @@ function forjaDraw(){
 }
 function forjaRow(k,x,y,w,h){
  const arm=!!weapons[k],own=arm&&(k==='espada'||!!camp.arms?.includes(k)),on=arm&&(camp.wpn||'espada')===k,lv=arm?0:campLv(camp,k),
-  max=!arm&&capped(k),p=own?0:price(camp,k),ok=own||!max&&camp.coins>=p,msg=campMsg?.k===k&&now-campMsg.at<1.6?campMsg:null;
+  max=!arm&&capped(k),lock=!own&&locked(camp,k),p=own?0:price(camp,k),ok=own||!max&&!lock&&camp.coins>=p,msg=campMsg?.k===k&&now-campMsg.at<1.6?campMsg:null;
  // a row that cannot be paid still answers a tap with how many coins are missing
- button((arm?'wpn-':'buy-')+k,x,y,w,h,max?null:own?()=>pickArm(k):arm?()=>shopBuy(k)&&pickArm(k):()=>shopBuy(k),(w,h,down)=>{
+ button((arm?'wpn-':'buy-')+k,x,y,w,h,max||lock?null:own?()=>pickArm(k):arm?()=>shopBuy(k)&&pickArm(k):()=>shopBuy(k),(w,h,down)=>{
   panel(down?'buttonDown':'card',0,0,w,h);// the gold frame marks the weapon in use, the text stays readable
   if(on){g.strokeStyle=P.gold;g.lineWidth=5;rr(3,3,w-6,h-6,10);g.stroke()}
   const s=min(56,h-34),x0=30+s,bw=150,px=w-bw-12,n=arm?0:shop[k][5]??lv+1,dots=n<=8?n*20:0,tw=px-x0-16;
@@ -4583,6 +4593,7 @@ function forjaRow(k,x,y,w,h){
   panel(ok&&!max&&!on?'button':'buttonDown',px,12,bw,h-24);
   if(max)ink(tx('camp.max'),px+bw/2,h/2,26,'#245e33','center',true);
   else if(own)ink(tx(on?'camp.on':'camp.pick'),px+bw/2,h/2,26,on?'#7a5608':'#245e33','center',true);
+  else if(lock)wrap(tx('forja.lock',{n:shop[k][6]}),bw-20,22).slice(0,2).forEach((l,i,a)=>ink(l,px+bw/2,h/2+(i-(a.length-1)/2)*26,22,'#912536','center',true));
   else coinBadge(px+bw/2-14-textW(String(p),26,true)/2-13,h/2,p,26,true);
   if(!ok){g.fillStyle='rgba(60,40,20,.4)';rr(px,12,bw,h-24,10);g.fill()}
  },{lit:true})
@@ -4611,7 +4622,8 @@ function endScreen(){
  g.fillStyle='#aa7546';g.fillRect(152,B+172,416,3);
  // progress: a new chapter, or what the next win will open
  const opened=run.unlock>=0?run.unlock:-1;
- const prog=opened>=0?tx('end.newCh',{nm:biomes[chapters[opened]][0]}):won?tx('end.repeat',{l:chapterLevel(camp,run.ch)}):run.ch+1<camp.open?tx('end.open',{n:run.ch+2}):tx('end.beat',{n:min(chapters.length,run.ch+2)});
+ const pw=opened>0&&PEL[opened]?' · '+tx('end.newPw',{e:elName(PEL[opened])}):'';// the power element that win opened (pels)
+ const prog=opened>=0?tx('end.newCh',{nm:biomes[chapters[opened]][0]})+pw:won?tx('end.repeat',{l:chapterLevel(camp,run.ch)}):run.ch+1<camp.open?tx('end.open',{n:run.ch+2}):tx('end.beat',{n:min(chapters.length,run.ch+2)});
  if(opened>=0){halo(360,B+214,250,40,'#efa634',.35+.1*sin(now*5))}
  fitted(prog,360,B+214,548,30,opened>=0?'#882a22':'#315736');
  const [a,b,ok]=nextBuy();
