@@ -4520,13 +4520,14 @@ function campScreen(){
  chapters.forEach((c,i)=>{
   const open=i<camp.open,won=!!camp.wins[i],on=i===ch,next=open&&!won&&i===camp.open-1,[cx,cy]=at(i);
   button('ch'+i,cx-115,cy-r-10,230,mh-8,open?()=>{campSel=i;SND.play('pick')}:null,(w,h)=>{
-   const x=w/2,y=r+10;
-   if(on){g.fillStyle='rgba(255,217,105,.14)';rr(4,0,w-8,h,16);g.fill();g.strokeStyle=P.gold;g.lineWidth=4;rr(4,0,w-8,h,16);g.stroke()}
-   if(next){g.strokeStyle='#ffd969';g.lineWidth=4;g.globalAlpha*=.55+.45*sin(now*4);g.beginPath();g.arc(x,y,r+9+3*sin(now*4),0,7);g.stroke();g.globalAlpha=1}
-   g.fillStyle=open?'#3b2418':'#2a2522';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle=won?'#7fd48a':open?P.gold:'#6b625a';g.lineWidth=5;g.stroke();
-   if(open)icon(g,c,x,y,64);else lockIcon(x,y+4);
-   if(won){g.fillStyle='#2f8a3e';g.beginPath();g.arc(x+34,y-34,16,0,7);g.fill();g.strokeStyle='#fff3cf';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x+26,y-34);g.lineTo(x+32,y-27);g.lineTo(x+43,y-41);g.stroke()}
-   fitted(biomes[c][0],x,y+r+30,w-16,24,on?'#fff3cf':open?'#ffe0a0':'#9d9187','center',4)
+   const x=w/2,y=r+10,R=on?r+8:r;// the chosen chapter: a bigger medallion with a gold ring and a glow, no frame
+   if(on)halo(x,y,R+34,R+34,'#ffd969',.3);
+   if(next&&!on){g.strokeStyle='#ffd969';g.lineWidth=4;g.globalAlpha*=.55+.45*sin(now*4);g.beginPath();g.arc(x,y,r+9+3*sin(now*4),0,7);g.stroke();g.globalAlpha=1}
+   g.fillStyle=open?'#3b2418':'#2a2522';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.strokeStyle=on?'#ffd969':won?'#7fd48a':open?P.gold:'#6b625a';g.lineWidth=on?7:5;g.stroke();
+   if(open)icon(g,c,x,y,on?76:64);else lockIcon(x,y+4);
+   if(won){g.fillStyle='#2f8a3e';g.beginPath();g.arc(x+R*.74,y-R*.74,16,0,7);g.fill();g.strokeStyle='#fff3cf';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x+R*.74-8,y-R*.74);g.lineTo(x+R*.74-2,y-R*.74+7);g.lineTo(x+R*.74+9,y-R*.74-7);g.stroke()}
+   // the name always sits the same distance under the medallion; a long one takes two lines
+   wrap(biomes[c][0],w-24,24).slice(0,2).forEach((l,j)=>fitted(l,x,y+r+38+j*28,w-16,24,on?'#fff3cf':open?'#ffe0a0':'#b8aa98','center',4))
   },{lit:true})
  });
  // the chosen dungeon: its name, the danger, the guardian, then level and wins in small text
