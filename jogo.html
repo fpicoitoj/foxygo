@@ -4511,8 +4511,8 @@ function campScreen(){
  g.strokeStyle=P.woodDark;g.lineWidth=6;g.strokeRect(3,3,W-6,sh-6);g.strokeStyle=P.brass;g.lineWidth=2;g.strokeRect(7,7,W-14,sh-14);
  // the journey: six dungeons on a snaking path, 1-3 left to right, 4-6 back
  const lvl=chapterLevel(camp,ch),[nm,hint]=biomes[el],lines=wrap(hint,620,22).slice(0,4),boss=roster[el][2],cardH=176+lines.length*30;
- const mh=min(230,max(150,floor((BY-sh-cardH-60)/2))),top=sh+14,r=46;// UI-2: no gap above the map, the card takes what is left
- const at=i=>[120+240*(i<3?i:5-i),top+(i<3?0:mh)+r+10];
+ const mh=min(214,max(150,floor((BY-sh-cardH-60)/2))),top=sh+14,r=46,two=mh>=196;// a row fits the medallion and a two-line name; the card takes the rest
+ const at=i=>[108+240*(i<3?i:5-i),top+(i<3?0:mh)+r+10];// shifted left so the medallions and the bend sit centred
  g.save();g.lineWidth=8;g.setLineDash([14,12]);
  for(let i=0;i<5;i++){const [x0,y0]=at(i),[x1,y1]=at(i+1);g.strokeStyle=camp.wins[i]?P.gold:'rgba(216,196,154,.35)';g.beginPath();g.moveTo(x0,y0);
   if(i===2)g.bezierCurveTo(x0+110,y0,x1+110,y1,x1,y1);else g.lineTo(x1,y1);g.stroke()}// the bend at the row end keeps it one road
@@ -4527,7 +4527,7 @@ function campScreen(){
    if(open)icon(g,c,x,y,on?76:64);else lockIcon(x,y+4);
    if(won){g.fillStyle='#2f8a3e';g.beginPath();g.arc(x+R*.74,y-R*.74,16,0,7);g.fill();g.strokeStyle='#fff3cf';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x+R*.74-8,y-R*.74);g.lineTo(x+R*.74-2,y-R*.74+7);g.lineTo(x+R*.74+9,y-R*.74-7);g.stroke()}
    // the name always sits the same distance under the medallion; a long one takes two lines
-   wrap(biomes[c][0],w-24,24).slice(0,2).forEach((l,j)=>fitted(l,x,y+r+38+j*28,w-16,24,on?'#fff3cf':open?'#ffe0a0':'#b8aa98','center',4))
+   (two?wrap(biomes[c][0],180,24).slice(0,2):[biomes[c][0]]).forEach((l,j)=>fitted(l,x,y+r+32+j*26,190,two?24:21,on?'#fff3cf':open?'#ffe0a0':'#b8aa98','center',4))
   },{lit:true})
  });
  // the chosen dungeon: its name, the danger, the guardian, then level and wins in small text
