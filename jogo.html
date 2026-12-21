@@ -2954,7 +2954,7 @@ const{drawProp,drawHero,drawEnemy,drawIcon,drawBiome,drawPanel,drawBar,drawSeal,
 // The AudioContext is made on the first gesture (SND.wake from app.js input). Without AudioContext every call does nothing.
 const SND=(()=>{
 const {min,floor}=Math,AC=globalThis.AudioContext||globalThis.webkitAudioContext,R=Math.random,doc=typeof document==='object'?document:null;
-let ac=null,fxBus,musBus,noise,fxOn=true,musOn=true,live=false,rate=1,ends=[],errors=0;
+let ac=null,fxBus,musBus,musWet,noise,fxOn=true,musOn=true,live=false,rate=1,ends=[],errors=0;
 const MV=.5;// music bus level; its voices are quiet too, so music sits well under the effects
 const hidden=()=>!!doc?.hidden;
 function wake(){
@@ -2964,6 +2964,10 @@ function wake(){
    comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.2;out.gain.value=.85;
    comp.connect(out);out.connect(c.destination);
    fxBus=c.createGain();fxBus.gain.value=.6;fxBus.connect(comp);musBus=c.createGain();musBus.gain.value=0;musBus.connect(comp);
+   // the camp theme's stone-hall reverb: 3 s of decaying stereo noise, inside the music bus so it fades with it
+   const n3=c.sampleRate*3,ir=c.createBuffer(2,n3,c.sampleRate),cv=c.createConvolver();
+   for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n3;i++)d[i]=(R()*2-1)*(1-i/n3)**3.2}
+   cv.buffer=ir;musWet=c.createGain();musWet.gain.value=.5;musWet.connect(cv);cv.connect(musBus);
    noise=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;ac=c}
   if(ac.state==='suspended'&&!hidden())ac.resume()?.catch?.(()=>{})
  }catch{errors++}
@@ -3032,16 +3036,46 @@ function play(name,arg){
 }
 // ---------- music: a lookahead scheduler on the AudioContext clock, run from the game's frame (SND.tick) ----------
 // Each song: eighth-note step (s), 4 chords [bass, three chord tones] of 8 steps, a lead (MIDI, 0 = rest) that loops over 32 or 64 steps.
+// "Juramento": the theme outside the guardian's fight. D minor, a horn over strings and timpani; the tune is original.
+// Voices for it: oscillators (types, detunes in cents) through an optional lowpass, with a share sent to the reverb.
+function mv({t,f,dur,vol,types=['sawtooth'],det=[0],atk=.02,rel=.2,lp=0,lp0=0,Q=.7,vib=0,send=.3,f1=0}){
+ const g=ac.createGain(),end=t+dur;vol*=1.4;
+ let node=g;
+ if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=Q;fl.frequency.setValueAtTime(lp0||lp,t);if(lp0)fl.frequency.linearRampToValueAtTime(lp,t+atk*1.5);g.connect(fl);node=fl}
+ node.connect(musBus);if(send){const s=ac.createGain();s.gain.value=send;node.connect(s);s.connect(musWet)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.setValueAtTime(vol,Math.max(t+atk,end-rel));g.gain.linearRampToValueAtTime(0,end);
+ let lg=null;
+ if(vib){const lfo=ac.createOscillator();lg=ac.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*vib,t+Math.min(.5,dur*.6));lfo.connect(lg);lfo.start(t);lfo.stop(end+.05)}
+ types.forEach((ty,i)=>{const o=ac.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,end);o.detune.value=det[i%det.length];
+  if(lg)lg.connect(o.frequency);o.connect(g);o.start(t);o.stop(end+.05)})
+}
+const timp=(t,f,dur,vol,nvol)=>{mv({t,f,f1:f*.9,dur,vol,types:['sine'],atk:.004,rel:dur*.9,send:.25});v({type:'noise',dur:.35,vol:nvol,lp:300,bus:musBus},t)};
+const JUR={s:.39,
+ ch:[[38,62,65,69],[34,62,65,70],[36,60,64,67],[38,62,65,69],[38,62,65,69],[41,60,65,69],[36,60,64,67],[33,61,64,69],
+     [34,62,65,70],[41,60,65,69],[31,62,67,70],[33,61,64,69],[38,62,65,69],[34,62,65,70],[33,61,64,69],[38,62,65,69]],
+ mel:new Map()};
+{let p=0;for(const [m,d] of [[62,4],[65,2],[67,2],[69,6],[67,1],[65,1],[67,4],[64,2],[60,2],[62,8],
+  [69,4],[72,2],[74,2],[72,4],[69,2],[65,2],[67,3],[69,1],[67,2],[64,2],[61,8],
+  [65,4],[67,2],[69,2],[72,6],[70,1],[69,1],[67,4],[70,2],[74,2],[73,8],
+  [74,4],[72,2],[69,2],[70,4],[69,2],[65,2],[67,2],[65,2],[64,4],[62,8]]){JUR.mel.set(p,[m,d]);p+=d}}// 128 steps: 16 bars of 8
+function jurBeat(t){
+ const S=JUR.s,i=mus.i%128,k=i%8,bi=floor(i/8),c=JUR.ch[bi],n=JUR.mel.get(i);
+ if(k===0){c.slice(1).forEach(m=>mv({t,f:midi(m-12),dur:S*8.2,vol:.03,det:[-8,7],types:['sawtooth','sawtooth'],atk:S*2.4,rel:S*2.8,lp:800,send:.5}));// strings pad
+  mv({t,f:midi(c[0]),dur:S*8,vol:.09,types:['triangle'],atk:.3,rel:.6,send:.2})}
+ mv({t,f:midi(k%4===0?c[0]+12:k%2?c[0]+19:c[0]+24),dur:S*.9,vol:.035,det:[-6,6],types:['sawtooth','sawtooth'],atk:.015,rel:.06,lp:1700});// cello ostinato
+ if(k===0||k===4)timp(t,midi(c[0]),1.2,.35,.06);
+ if(bi%8===7&&k>=4)timp(t,midi(c[0]),.4,.16+.04*(k-4),.03);// a timpani roll into the next phrase
+ if(n)mv({t,f:midi(n[0]),dur:n[1]*S,vol:.11,types:['sawtooth','square'],det:[-4,5],atk:.09,rel:.18,lp:1500,lp0:350,Q:1.2,vib:.006,send:.45});// the horn
+ mus.next+=S;mus.i++
+}
 const SONG={
- calm:{s:.375,ch:[[48,60,64,67],[45,57,60,64],[41,57,60,65],[43,55,59,62]],bass:[0,4],kick:[0],hat:[1,3,5,7],arp:'triangle',
-  lead:[76,0,0,74,72,0,74,0, 76,0,0,0,72,0,69,0, 69,0,72,0,77,0,76,74, 74,0,0,0,71,0,0,0,
-   79,0,0,76,77,0,76,0, 74,0,72,0,76,0,0,0, 72,0,0,69,72,0,74,0, 71,0,74,0,72,0,0,0]},
  boss:{s:.27,ch:[[45,57,60,64],[41,53,57,60],[43,55,59,62],[40,56,59,64]],bass:[0,1,2,3,4,5,6,7],kick:[0,4],snare:[2,6],hat:[0,1,2,3,4,5,6,7],arp:'square',
   lead:[76,0,0,0,77,0,76,0, 72,0,0,0,0,0,0,0, 74,0,0,0,76,0,74,0, 71,0,0,0,68,0,0,0]}};
 const ARP=[1,2,3,2,1,2,3,2];
 const mus={mode:'calm',want:'calm',i:0,next:0};
 function beat(t){
  if(mus.i%8===0&&mus.want!==mus.mode){mus.mode=mus.want;mus.i=0}// change songs on a bar line
+ if(mus.mode==='calm')return jurBeat(t);
  const S=SONG[mus.mode],k=mus.i%8,c=S.ch[floor(mus.i/8)%4],m=S.lead[mus.i%S.lead.length],bus=musBus,boss=mus.mode==='boss';
  if(S.bass.includes(k))v({type:boss?'sawtooth':'sine',f:midi(c[0]+(boss&&k%2?12:0)),dur:boss?S.s*.9:S.s*3.5,vol:boss?.16:.4,lp:boss?500:0,bus},t);
  v({type:S.arp,f:midi(c[ARP[k]]+(k===2||k===6?12:0)),dur:S.s*1.6,vol:boss?.04:.08,lp:boss?1200:2400,bus},t);
@@ -4071,12 +4105,13 @@ function frontPage(bottom,first){
 }
 // The diary always sits on an open notebook page, so a short diary never leaves bare wood.
 const pageCol='#dcc89d';
-function notebook(top,bottom){
+function notebook(top,bottom,plain=false){
  const x=10,w=W-20,h=bottom-top;
  g.fillStyle='#2a160c';g.fillRect(x-3,top-3,w+6,h+6);
  g.fillStyle=pageCol;g.fillRect(x,top,w,h);
  g.fillStyle='#bd9f6e';g.fillRect(x,top,w,3);g.fillRect(x,top,3,h);
  g.fillStyle='#ecdcb6';g.fillRect(x,top+h-3,w,3);g.fillRect(x+w-3,top,3,h);
+ if(plain)return;// the powers panel is a plain parchment: its rows never match the ruled lines
  g.fillStyle='#c4a877';for(let y=top+78;y<bottom-12;y+=36)g.fillRect(x+12,y,w-24,2);
  g.fillStyle='#a3473a70';g.fillRect(x+40,top+3,2,h-6);g.fillRect(x+45,top+3,2,h-6)
 }
@@ -4108,19 +4143,23 @@ function feedRows(){
 }
 function feedDraw(rows){
  const bottom=DY+DH,top=DY-4,RW=62,fd=seq?.fight?.feed||{},fit=max(1,Math.floor((bottom-top-64)/RW));
- notebook(top,bottom+4);
- ink(tx('feed.title'),360,top+36,type.lead,P.inkBrown,'center',true);
+ notebook(top,bottom+4,true);
+ const s=tx('feed.title'),half=textW(s,type.lead,true)/2;// the title between two short rules, like the diary's
+ ink(s,360,top+36,type.lead,P.inkBrown,'center',true);
+ g.fillStyle='#8a6237';for(const d of [-1,1])g.fillRect(360+d*(half+18)-(d<0?60:0),top+36,60,3);
  // too many to fit: keep the ones that fired last, in their usual order
  if(rows.length>fit){const keep=new Set(rows.slice().sort((a,b)=>(fd[b[0]]?.at??-1)-(fd[a[0]]?.at??-1)).slice(0,fit));rows=rows.filter(r=>keep.has(r))}
+ const L=34,R=W-34;// the same margin on both sides
  rows.forEach(([id,rank],j)=>{
   const y=top+64+j*RW,st=fd[id],el=(POWERS[id]||POWERS[PCOMBOS[id]?.need[0]])?.el||'neutro',c=el==='neutro'?P.gold:elCol(el),lit=st?clamp(1-(ft-st.at)/.6):0;
-  if(lit>0){g.save();g.globalAlpha=.35*lit;g.fillStyle=c;rr(56,y+2,W-96,RW-4,10);g.fill();g.restore()}
+  if(j){g.fillStyle='#c4a87799';g.fillRect(L,y,R-L,2)}
+  if(lit>0){g.save();g.globalAlpha=.35*lit;g.fillStyle=c;rr(L-8,y+3,R-L+16,RW-6,10);g.fill();g.restore()}
   g.save();if(!st)g.globalAlpha*=.5;
-  icon(g,hasIc(id)?id:el,84,y+RW/2,40);
+  icon(g,hasIc(id)?id:el,L+22,y+RW/2,40);
   const name=(POWERS[id]?.name||pcName(id))+(rank?' '+roman(rank):'')+(PFX[id]?' · '+tx('fx.'+PFX[id]):'');
-  fitted(name,116,y+20,W-260,26,P.inkBrown,'left');
-  fitted(rank?ptext(id,rank):tx('pco.'+id),116,y+44,W-260,20,P.text,'left');
-  if(st)ink(id==='sanguessuga'&&st.heal?'+'+st.heal:'×'+st.n,W-48,y+RW/2,28,id==='sanguessuga'&&st.heal?GREEN:P.inkBrown,'right',true);
+  fitted(name,L+56,y+22,R-L-56-64,26,P.inkBrown,'left');
+  fitted(rank?ptext(id,rank):tx('pco.'+id),L+56,y+46,R-L-56-64,20,P.text,'left');
+  if(st)ink(id==='sanguessuga'&&st.heal?'+'+st.heal:'×'+st.n,R,y+RW/2,28,id==='sanguessuga'&&st.heal?GREEN:P.inkBrown,'right',true);
   g.restore()
  })
 }
@@ -4554,35 +4593,18 @@ function endScreen(){
  g.fillStyle='rgba(16,6,12,'+.86*clamp((t-.8)/.6)+')';g.fillRect(0,0,W,H);
  areas=[];
  const q=outBack((t-1.1)/.5);if(q<=0)return;
+ if(!won)return lostCard(t,q);
  const lines=wrap(run.log.at(-1)?.text||'',544,type.body),nm=biomes[run.el][0];
- // the defeat explained: the blow that downed the fox, the life the foes kept and who did the damage (a v 5 run with powers)
- const lf=!won&&run.lastFight?.killer?run.lastFight:null,gift=run.v===4&&Object.values(feats).find(f=>f.id===book.next[0]),found=run.found||[];
- const tail=!lf||gift||found.length,h0=930+lines.length*34-(tail?0:90),leech=lf?.leech>0;
- const dr=clamp(Math.floor((H-40-h0-140-(leech?34:0))/34),1,4),dmg=lf?Object.entries(lf.dmg||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]):[];
- const cells=dmg.length>2*dr?[...dmg.slice(0,2*dr-1),[null,dmg.length-2*dr+1]]:dmg,rows=Math.ceil(cells.length/2);
- const F=lf?114+rows*34+(leech?34:0)+4:0,h=h0+F,y=round((H-h)/2);
+ const gift=run.v===4&&Object.values(feats).find(f=>f.id===book.next[0]),found=run.found||[];
+ const h=930+lines.length*34,y=round((H-h)/2);
  g.save();g.translate(360,y+h/2);g.scale(q,q);g.translate(-360,-h/2);
  panel('scroll',42,0,636,h);
- drawSeal(g,won?'#b8862a':P.wax,360,84,46,won?run.el:'boss');
- ink(tx(won?'fx.win':'btn.fallen'),360,171,56,won?'#7a5608':'#912532','center',true);
+ drawSeal(g,'#b8862a',360,84,46,run.el);
+ ink(tx('fx.win'),360,171,56,'#7a5608','center',true);
  lines.forEach((l,j)=>ink(l,360,231+j*34,type.body,P.text,'center'));
  const base=231+lines.length*34;
- fitted(won?tx('end.beaten',{nm}):tx('end.reached',{nm,d:run.step}),360,base+35,548,34,P.inkBrown);
- if(lf){
-  const k=lf.killer,dt=k.dt,mx=i=>lf.foes?.[i]||[k.foe||'','?'];
-  const blow=k.ab?abil[k.ab]:k.burst?tx('fx.burst'):k.counter?tx('end.counter'):k.type==='poison'?tx(dt==='fogo'?'end.burn':'end.poison'):dt&&dt!=='fisico'?tx('end.hitEl',{e:elName(dt)}):tx('end.hit');
-  fitted(tx('end.killer',{f:foeName(k.foe||mx(k.i)[0]),g:blow,n:k.n}),360,base+70,548,28,'#912532');
-  const left=(k.lives||[]).map((l,i)=>l>0?foeName(mx(i)[0])+' '+l+'/'+mx(i)[1]:'').filter(Boolean).join(' · ');
-  fitted(tx('end.left',{l:left}),360,base+104,548,24,P.text);
-  ink(tx('end.dmg'),360,base+138,24,P.inkBrown,'center',true);
-  const srcName=id=>id==='arma'?weapons[wpn(run)][0]:id==='especial'?specials[run.sp][0]:POWERS[id]?POWERS[id].name:PCOMBOS[id]?pcName(id):id;
-  cells.forEach(([id,n],j)=>{const x=j<rows?96:380,yy=base+172+(j%rows)*34;
-   if(id===null)return fitted(tx('end.more',{n}),x,yy,244,22,P.textDim,'left');
-   fitted(srcName(id),x,yy,180,22,P.text,'left');ink(String(n),x+244,yy,22,P.inkBrown,'right',true)});
-  if(leech)fitted(tx('end.leech',{n:lf.leech}),360,base+172+rows*34,548,24,GREEN)
- }
- const B=base+F;
- // coins of this run and the total after banking
+ fitted(tx('end.beaten',{nm}),360,base+35,548,34,P.inkBrown);
+ const B=base;// coins of this run and the total after banking
  {const label=tx('end.coins',{n:run.coins||0}),w=textW(label,30,true)+40;coinBadge(360-w/2-14,B+92,label,30,true)}
  fitted(tx('end.total',{n:camp.coins}),360,B+140,548,type.body,P.inkBrown);
  g.fillStyle='#aa7546';g.fillRect(152,B+172,416,3);
@@ -4593,8 +4615,8 @@ function endScreen(){
  fitted(prog,360,B+214,548,30,opened>=0?'#882a22':'#315736');
  const [a,b,ok]=nextBuy();
  fitted(a,360,B+262,548,26,ok?'#245e33':P.text);fitted(b,360,B+296,548,26,ok?'#245e33':P.textDim);
- // a discovery or the gift the feats opened
- if(tail){
+ // a discovery, the gift the feats opened or the kills
+ {
   const iconId=gift?.icon||(found[0]?combos[found[0]].icon:weapons[wpn(run)]?wpn(run):'espada');
   icon(g,iconId,150,B+356,64);
   fitted(gift?tx('end.gift',{r:gift.reward}):found.length?tx('end.found',{c:combos[found[0]].name}):((run.kills??0)===1?tx('end.kill1'):tx('end.kills',{n:run.kills??0})),400,B+356,430,28,'#882a22');
@@ -4612,6 +4634,25 @@ function endScreen(){
   bookButton(72,y+h-128,150,96);
   button('retry',232,y+h-128,416,96,retry,(w,h,down)=>plate(w,h,tx('end.retry'),biomes[run.el][0],down))
  }
+}
+// A defeat: one short scroll with where the fox got to, the blow that downed it, the coins, and one way back to the camp.
+function lostCard(t,q){
+ const nm=biomes[run.el][0],lf=run.lastFight?.killer?run.lastFight:null,h=lf?540:470,y=round((H-h)/2);
+ g.save();g.translate(360,y+h/2);g.scale(q,q);g.translate(-360,-h/2);
+ panel('scroll',42,0,636,h);
+ drawSeal(g,P.wax,360,84,46,'boss');
+ ink(tx('btn.fallen'),360,171,56,'#912532','center',true);
+ fitted(tx('end.reached',{nm,d:run.step}),360,228,548,30,P.inkBrown);
+ if(lf){
+  const k=lf.killer,dt=k.dt,mx=i=>lf.foes?.[i]||[k.foe||'','?'];
+  const blow=k.ab?abil[k.ab]:k.burst?tx('fx.burst'):k.counter?tx('end.counter'):k.type==='poison'?tx(dt==='fogo'?'end.burn':'end.poison'):dt&&dt!=='fisico'?tx('end.hitEl',{e:elName(dt)}):tx('end.hit');
+  fitted(tx('end.killer',{f:foeName(k.foe||mx(k.i)[0]),g:blow,n:k.n}),360,268,548,28,'#912532');
+  const left=(k.lives||[]).map((l,i)=>l>0?foeName(mx(i)[0])+' '+l+'/'+mx(i)[1]:'').filter(Boolean).join(' · ');
+  fitted(tx('end.left',{l:left}),360,302,548,24,P.text);
+ }
+ {const label=tx('end.coins',{n:run.coins||0}),w=textW(label,30,true)+40;coinBadge(360-w/2-14,lf?352:284,label,30,true)}
+ g.restore();
+ if(t>=1.6)button('camp',72,y+h-138,576,100,toCamp,(w,h,down)=>plate(w,h,tx('end.back'),'',down))
 }
 // 4.0 · combination: the two pieces slide together over the board, then flash in the combo's colour.
 let join=null;
