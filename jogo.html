@@ -3403,7 +3403,7 @@ function discover(sim){
 const GC='itspicoito';// código da conta: o NOME de https://NOME.goatcounter.com. Vazio = não sai nenhum pedido.
 const metric=(()=>{
  const MK='foxygo-metrica',HOST='fpicoitoj.github.io';
- let on=false,st=null;// st = {d: primeiro dia, m: marcos já contados, old: gravação anterior à contagem}. null sem localStorage: aí não há marcos, porque se repetiam
+ let on=false,st=null;// st = {d: primeiro dia, m: marcos já contados, r: origem da primeira visita, old: gravação anterior à contagem}. null sem localStorage: aí não há marcos, porque se repetiam
  const safe=f=>(...a)=>{try{f(...a)}catch{}};// uma falha aqui nunca chega ao jogo
  const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
  const clean=s=>String(s||'').toLowerCase().replace(/[^a-z0-9.-]/g,'').slice(0,40);
@@ -3411,7 +3411,7 @@ const metric=(()=>{
  const send=(p,o)=>{const u=`https://${GC}.goatcounter.com/count?`+new URLSearchParams({p,...o,rnd:random().toString(36).slice(2,7)});if(!navigator.sendBeacon?.(u))new Image().src=u};
  const EV={e:1,ns:1};// e = evento. ns = conta sempre: sem ele, o GoatCounter junta repetições do mesmo IP e navegador durante 8 horas
  const keep=()=>localStorage.setItem(MK,JSON.stringify(st));
- const once=(n,o)=>{if(!st||st.m.includes(n))return;st.m.push(n);keep();send(n,{...EV,...o})};// grava antes de enviar: se não grava, não conta
+ const once=n=>{if(!st||st.m.includes(n))return;st.m.push(n);keep();send(n,{...EV,r:st.r||''})};// grava antes de enviar: se não grava, não conta
  const day=()=>{const n=st?today()-st.d:0;if(n>0)once('volta-dia');if(n>6)once('volta-7d')};
  return {
   // No arranque, antes da primeira gravação do jogo.
@@ -3431,10 +3431,11 @@ const metric=(()=>{
     if(!Array.isArray(st.m)||!Number.isFinite(st.d)){
      // Numa gravação antiga os marcos de jogador novo ficam fechados, para se dividirem sempre por "novo". Os capítulos por vencer ainda contam.
      Object.assign(st,{d:today(),m:old?['novo','luta-1','run-1-fim','run-2','volta-dia','volta-7d',...Object.keys(wins||{}).filter(c=>wins[c]).map(c=>'vitoria-'+(+c+1))]:[]});if(old)st.old=1;
+     if(r)st.r=r;// a origem da primeira visita segue em todos os marcos: diz que post trouxe quem ficou
      try{keep()}catch{st=null}
     }
    }
-   send(st?.old?'/abertura-antiga':'/abertura',{r});once('novo',{r});day()
+   send(st?.old?'/abertura-antiga':'/abertura',{r});once('novo');day()
   }),
   start:safe(()=>{day();if(st?.m.includes('run-1-fim'))once('run-2')}),
   fight:safe(()=>once('luta-1')),
