@@ -27,7 +27,7 @@ const tx=(key,p={})=>String(TXT[LANG][key]??TXT.pt[key]??key).replace(/\{(\w+)\}
 const TXT={
 pt:{
  'menu.title':'Opções','menu.sound':'Som','menu.music':'Música','menu.lang':'Língua','menu.on':'Ligado','menu.off':'Desligado','menu.close':'Fechar',
- 'lang.pt':'Português','lang.en':'English','aria':'Vale do Carvalho · Jornada. Espaço para avançar um dia.','dec':',',
+ 'title':'Vale do Carvalho','lang.pt':'Português','lang.en':'English','aria':'Vale do Carvalho · Jornada. Espaço para avançar um dia.','dec':',',
  'fx.stuck':'Preso!','fx.frozen':'Congelado!','fx.poisoned':'Envenenado!','fx.miss':'Falhou','fx.burn':'Queimadura ×{n}',
  'fx.burst':'Descarga sombria','fx.burstSub':'A energia que te roubaram voltou num golpe','fx.healCut':'Cura −50%',
  'fx.maxHp':'{s}{n} vida máx.','fx.coins':'+{n} moedas','fx.elite':'Elite das ruínas','fx.win':'Vitória!','fx.bad':'Má sorte!','fx.good':'Sorte!',
@@ -71,7 +71,7 @@ pt:{
 },
 en:{
  'menu.title':'Options','menu.sound':'Sound','menu.music':'Music','menu.lang':'Language','menu.on':'On','menu.off':'Off','menu.close':'Close',
- 'aria':'Vale do Carvalho · Journey. Space moves one day on.','dec':'.',
+ 'title':'Foxygo','aria':'Foxygo · Journey. Space moves one day on.','dec':'.',
  'fx.stuck':'Stuck!','fx.frozen':'Frozen!','fx.poisoned':'Poisoned!','fx.miss':'Miss','fx.burn':'Burn ×{n}',
  'fx.burst':'Shadow burst','fx.burstSub':'The energy they stole came back in one hit','fx.healCut':'Healing −50%',
  'fx.maxHp':'{s}{n} max health','fx.coins':'+{n} coins','fx.elite':'Ruins elite','fx.win':'Victory!','fx.bad':'Bad luck!','fx.good':'Good luck!',
@@ -1632,7 +1632,7 @@ function battle(r,f,details=true){
     else{v.charge=charged;v.n=Math.max(1,Math.round(foes[bi].hit*T.rageX*(1+T.rage*rage)*rs*T.elHit*(1+charged/T.chargeFull)));charged=0;rage++}}
    if(v.shell)shell=t+v.shell;
    v.n=Math.min(hp,v.n);hp-=v.n;swing+=v.stun;if(!hp)poison=0;v.en=energy;add('hurt',v)}}
-  if(!hp&&life)hp=Math.min(M,fire(src,'fall',c));// Fénix
+  if(!hp&&life){hp=Math.min(M,fire(src,'fall',c));if(hp&&details){const v=events.at(-1);v.heal=(v.heal||0)+hp;v.rise=hp}}// Fénix: the blow that felled the fox carries the life it rises with
   if(procs.length&&events.length){events.at(-1).procs=(events.at(-1).procs||[]).concat(procs);procs=[]}
   if(details)states.push({hp,life,lives:lives.slice(),energy,hold:t<hold?(cold?'gelo':'raio'):'',charge:charged,...(G&&{gn:gn()})})
  }
@@ -3574,6 +3574,7 @@ let procTag=null;const DOTS=['brasa','peconha','espinho'];// powers that only bu
 function procFx(e){
  const ps=e.procs;if(!ps?.length)return;
  const fd=seq?.fight?.feed;// the live power list counts each proc and lights it
+ if(e.rise)float(max(56,HX-hs*15),heroTop()+hs*2,'+'+e.rise,P.heal,44,{hop:10,life:.9,vx:0,top:true});// Fénix
  if(fd)for(const q of ps){const s=fd[q.id]??={n:0,heal:0};s.n++;s.at=ft;if(q.id==='sanguessuga'&&e.type==='hit')s.heal+=e.heal||0}
  const p=ps.find(p=>PCOMBOS[p.id])||ps[0],off=e.gn&&foe.all[e.i]?.f.g==='muda'&&DOTS.includes(p.id),key=p.id+'.'+(p.rank||0)+(off?'!':''),el=(POWERS[p.id]||POWERS[PCOMBOS[p.id]?.need[0]])?.el||'neutro';
  const name=(POWERS[p.id]?.name||pcName(p.id))+(p.rank?' '+roman(p.rank):'')+' · '+tx(off?'fx.immune':'fx.'+PFX[p.id]),u=e.type!=='poison'&&foe.all[e.i];
@@ -3765,7 +3766,7 @@ function play(res,before,fresh,st0){
    if(e.type==='hit'&&a[i+1]?.type==='special'&&a[i+1].t===e.t)e.fire=true});// its state already holds the special's freeze
   if(sim.win&&sim.events.at(-1)?.type==='hit')sim.events.at(-1).finish=true;
   const apply=(c,e)=>{if(e.type==='hit'){c.lives[e.i]-=e.n;(e.xs||[]).forEach((n,k)=>c.lives[k]-=n);c.hp+=e.heal||0}else if(e.type==='hurt'){c.hp=max(0,c.hp-e.n)+(e.heal||0);c.lives[e.i]-=e.back-(e.bh||0);if(e.charge!==undefined)c.charge=e.burst||e.ab?0:e.charge;if(e.up)c.lives[e.up]=sim.foes[e.up].hp}
-   else if(e.type==='poison')c.hp=max(0,c.hp-e.n);else{e.ns.forEach((n,k)=>c.lives[k]-=n);c.hp+=e.heal||0}
+   else if(e.type==='poison')c.hp=max(0,c.hp-e.n)+(e.heal||0);else{e.ns.forEach((n,k)=>c.lives[k]-=n);c.hp+=e.heal||0}
    if(e.ct!==undefined)c.ct=e.ct;if(e.counter)c.ct=T.counter;// Mina: blows left before the armour answers
    if(e.gn!==undefined)c.gn=e.gn;// second guardians: immune, layers or fury
    if(!e.fire)c.hold=sim.states[e.t].hold};
@@ -4322,7 +4323,7 @@ function frontPage(bottom,first){
  if(y<DY)return;
  panel('parchment',16,y,688,h);
  if(first){
-  fitted('Vale do Carvalho',360,y+54,596,54,'#58281a');
+  fitted(tx('title'),360,y+54,596,54,'#58281a');
   sash(360,y+122,302,66,'#db9f43');
   ink(tx('intro.sub'),360,y+123,28,'#ffecb4','center',true);
   for(const x of [126,594])icon(g,'neutro',x,y+122,80);
@@ -4930,7 +4931,7 @@ function titleCard({intro,nm,lines,h}){
  if(intro){
   const y=SH*.31;
   halo(360,y,350,145,'#2d1616',.72*a);
-  fitted('Vale do Carvalho',360,y,636,60,'#ffedbc','center',9);
+  fitted(tx('title'),360,y,636,60,'#ffedbc','center',9);
   sash(360,y+70,284,64,P.gold);
   ink(tx('intro.sub'),360,y+70,26,'#ffe8b1','center',true)
  }
