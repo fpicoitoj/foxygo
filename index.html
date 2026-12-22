@@ -1,18 +1,41 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foxygo</title>
-<script>
-// Num telemóvel ou ecrã estreito vai direto ao jogo; no computador mostra-o numa moldura de telemóvel.
-if (matchMedia('(max-width: 700px), (pointer: coarse)').matches) location.replace('jogo.html' + location.search + location.hash);
-</script>
+<title>Foxygo: a pixel roguelite</title>
+<meta name="description" content="The fox fights on its own; you pick powers that combine. Six chapters, a boss at the end of each. No install, no account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foxygo">
+<meta property="og:url" content="https://fpicoitoj.github.io/foxygo/">
+<meta property="og:title" content="Foxygo: a pixel roguelite">
+<meta property="og:description" content="The fox fights on its own; you pick powers that combine. Six chapters, a boss at the end of each. No install, no account.">
+<meta property="og:image" content="https://fpicoitoj.github.io/foxygo/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Foxygo: a pixel roguelite">
+<meta name="twitter:description" content="The fox fights on its own; you pick powers that combine. Six chapters, a boss at the end of each. No install, no account.">
+<meta name="twitter:image" content="https://fpicoitoj.github.io/foxygo/previa.png">
 <style>
 html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#3a3350,#15121f);display:grid;place-items:center;overflow:hidden}
 .tel{width:390px;height:min(844px,calc(100vh - 40px));aspect-ratio:auto;border:12px solid #0d0b12;border-radius:44px;box-shadow:0 0 0 2px #444,0 30px 80px #000a;overflow:hidden;background:#000}
 iframe{width:100%;height:100%;border:0;display:block}
 </style>
 </head>
-<body><div class="tel"><iframe src="jogo.html" title="Foxygo" allow="autoplay"></iframe></div></body>
+<body><div class="tel"><iframe title="Foxygo" allow="autoplay"></iframe></div>
+<script>
+// O jogo vê esta página como origem. O domínio de onde a pessoa veio segue por ?ref=, se o link não trouxer já um.
+const q = new URLSearchParams(location.search);
+try {
+  const from = new URL(document.referrer).hostname;
+  if (from !== location.hostname && !q.get('ref')) q.set('ref', from);
+} catch {}
+const game = 'jogo.html' + (String(q) && '?' + q) + location.hash;
+// Num telemóvel ou ecrã estreito vai direto ao jogo; no computador mostra-o numa moldura de telemóvel.
+// O iframe só recebe o endereço aqui: com ele no HTML, o telemóvel abria o jogo duas vezes e contava duas aberturas.
+if (matchMedia('(max-width: 700px), (pointer: coarse)').matches) location.replace(game);
+else document.querySelector('iframe').src = game;
+</script>
+</body>
 </html>
