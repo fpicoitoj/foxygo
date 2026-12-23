@@ -61,7 +61,7 @@ pt:{
  'camp.bought':'Comprado {n}×','camp.half':' · até metade do golpe','camp.none':'Ainda não compraste','camp.coins':'{n} moedas',
  'camp.buy':'Comprar','camp.need':'Faltam {n}','camp.depart':'Partir','camp.level':'{nm} · nível {l}',
  'camp.k.atk':'Fio','camp.k.rit':'Ritmo','camp.k.slot':'Encaixes','camp.k.hp':'Vida','camp.k.def':'Defesa','camp.lv':'Nível {n}','camp.lvCap':'Nível {n}/{c}','camp.max':'Máx.','camp.pick':'Usar','camp.on':'Em uso',
- 'camp.enter':'Entrar','camp.forja':'Forja','camp.boss':'Guardião: {n}','camp.bossA':'Guardiã: {n}','forja.fox':'Ataque {a} · Vida {h} · Defesa {d}',
+ 'camp.enter':'Entrar','news.title':'O que mudou','news.months':'jan fev mar abr mai jun jul ago set out nov dez','camp.forja':'Forja','camp.boss':'Guardião: {n}','camp.bossA':'Guardiã: {n}','forja.fox':'Ataque {a} · Vida {h} · Defesa {d}',
  'forja.g.espada':'Espada','forja.g.raposa':'Raposa','forja.g.armas':'Armas','forja.rit0':'Golpe a cada 0,9 s','forja.rit1':'Golpe a cada 0,8 s',
  'end.beaten':'{nm} vencido','end.reached':'{nm} · chegaste ao dia {d} de 10','end.coins':'+{n} moedas nesta expedição',
  'end.total':'Total no acampamento · {n} moedas','end.newCh':'Novo capítulo: {nm}','end.newPw':'Novos poderes: {e}','forja.lock':'Vence o capítulo {n}','end.repeat':'Repetir este capítulo: nível {l}',
@@ -105,7 +105,7 @@ en:{
  'camp.bought':'Bought {n}×','camp.half':' · up to half the hit','camp.none':'Not bought yet','camp.coins':'{n} coins',
  'camp.buy':'Buy','camp.need':'{n} short','camp.depart':'Set out','camp.level':'{nm} · level {l}',
  'camp.k.atk':'Edge','camp.k.rit':'Pace','camp.k.slot':'Slots','camp.k.hp':'Health','camp.k.def':'Defence','camp.lv':'Level {n}','camp.lvCap':'Level {n}/{c}','camp.max':'Max.','camp.pick':'Use','camp.on':'In use',
- 'camp.enter':'Enter','camp.forja':'Forge','camp.boss':'Guardian: {n}','camp.bossA':'Guardian: {n}','forja.fox':'Attack {a} · Health {h} · Defence {d}',
+ 'camp.enter':'Enter','news.title':'What changed','news.months':'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec','camp.forja':'Forge','camp.boss':'Guardian: {n}','camp.bossA':'Guardian: {n}','forja.fox':'Attack {a} · Health {h} · Defence {d}',
  'forja.g.espada':'Sword','forja.g.raposa':'Fox','forja.g.armas':'Weapons','forja.rit0':'A blow every 0.9 s','forja.rit1':'A blow every 0.8 s',
  'end.beaten':'{nm} beaten','end.reached':'{nm} · you reached day {d} of 10','end.coins':'+{n} coins this run',
  'end.total':'Camp total · {n} coins','end.newCh':'New chapter: {nm}','end.newPw':'New powers: {e}','forja.lock':'Win chapter {n}','end.repeat':'Replay this chapter: level {l}',
@@ -4725,6 +4725,46 @@ function toCamp(){if(!(run.dead||run.won))return;campSel=run.ch;data.atCamp=true
 function retry(){if(!(run.dead||run.won))return;fresh(takeSeed(),run.ch)}
 function goOnRun(){const n=goOn(run,camp);if(n){fresh(n.seed,n.ch,n);SND.play('step')}}// the same intro as a new run, with powers and life carried over
 const lockIcon=(x,y)=>{g.strokeStyle='#d8c49a';g.lineWidth=5;g.beginPath();g.arc(x,y-8,11,PI,0);g.stroke();g.fillStyle='#d8c49a';rr(x-16,y-6,32,24,4);g.fill()};
+// A única fonte das versões: o jogo mostra-as no acampamento e o build.cjs escreve ..\VERSOES.md com elas.
+// A mais recente em cima, até 3 linhas curtas cada, na voz de quem joga. A data é a da publicação.
+// Conteúdo novo sobe o número do meio (0.5). Só correções sobem o último (0.4.2). A 1.0 fica por decidir.
+const VERSIONS=[
+{v:'0.4.1',date:'2026-12-22',
+ pt:['Quando a Fénix te levanta, vês a vida que ela te devolve.','Em inglês, o jogo passa a chamar-se Foxygo.'],
+ en:['When the Phoenix lifts you up, you see the health it gives back.','In English, the game is now called Foxygo.']},
+{v:'0.4',date:'2026-12-22',
+ pt:['Cada capítulo tem dois guardiões. O acampamento diz qual te espera.','Cinco encontros novos, e os antigos já não têm uma escolha sempre melhor.','Eco, Combustão, Bastião e Escudo de gelo estão mais fortes.'],
+ en:['Each chapter has two guardians. The camp tells you which one awaits.','Five new encounters, and the old ones no longer have one best choice.','Echo, Combustion, Bulwark and Ice Shield are stronger.']},
+{v:'0.3',date:'2026-12-22',
+ pt:['Os poderes da sombra curam menos.','Os poderes do gelo estão mais fortes.','Vapor e Forja viva dão muito mais dano.'],
+ en:['Shadow powers heal less.','Ice powers are stronger.','Steam and Living Forge deal much more damage.']},
+{v:'0.2',date:'2026-12-21',
+ pt:['Há um acampamento onde gastas moedas em melhorias e armas.','Vencer um guardião abre o capítulo seguinte e poderes novos.','Já podes jogar em inglês.'],
+ en:['There is a camp where you spend coins on upgrades and weapons.','Beating a guardian opens the next chapter and new powers.','You can now play in English.']},
+{v:'0.1',date:'2026-12-18',
+ pt:['A primeira versão online.'],
+ en:['The first version online.']}
+];
+if(typeof module!=='undefined')module.exports=VERSIONS;
+
+// The version in the camp strip opens what changed, newest first. Its areas replace the camp's.
+let newsOpen=false;
+const newsDate=d=>{const [y,m,n]=d.split('-');return +n+' '+tx('news.months').split(' ')[m-1]+' '+y};
+function newsDraw(){
+ areas=[];g.fillStyle='rgba(14,7,2,.72)';g.fillRect(0,0,W,H);
+ const w=656,x=(W-w)/2,close=()=>{newsOpen=false},rows=[];let h=236;
+ // shortcut: versions that do not fit the screen are only in VERSOES.md, add scrolling if players ask for them
+ for(const v of VERSIONS){const ls=v[LANG].map(t=>wrap(t,w-116,24)),vh=58+ls.flat().length*32;if(h+vh>H-40)break;rows.push([v,ls,vh]);h+=vh}
+ const y=round((H-h)/2);let yy=y+116;
+ panel('scroll',x,y,w,h);
+ ink(tx('news.title'),W/2,y+62,type.heading,P.inkBrown,'center',true);
+ for(const [v,ls,vh] of rows){let ly=yy+16;
+  ink('v'+v.v,x+36,ly,28,'#7a5608','left','bold');ink(newsDate(v.date),x+w-36,ly,22,P.textDim,'right');ly+=38;
+  for(const l of ls){g.fillStyle='#7a5608';g.beginPath();g.arc(x+44,ly,4,0,7);g.fill();for(const s of l){ink(s,x+62,ly,24,P.text);ly+=32}}
+  yy+=vh}
+ button('news-x',x+30,y+h-112,w-60,92,close,(w,h,down)=>plate(w,h,tx('menu.close'),'',down));
+ for(const [oy,oh] of [[0,y],[y+h,H-y-h]])areas.push({x:0,y:oy,w:W,h:oh,key:'news-out',action:close})// a tap above or below the sheet closes it
+}
 // UI-1 camp: a short strip (fox, coins, notebook), the journey map, the chosen dungeon's card, Entrar and the Forja.
 let forjaOpen=false;
 // Forja weapon line, as multipliers of the sword: damage per blow, seconds per blow, damage per second, energy per blow (when not ×1)
@@ -4747,6 +4787,8 @@ function campScreen(){
  coinBadge(18,98,camp.coins,30);
  bookButton(424,8,88,64);controls();
  g.strokeStyle=P.woodDark;g.lineWidth=6;g.strokeRect(3,3,W-6,sh-6);g.strokeStyle=P.brass;g.lineWidth=2;g.strokeRect(7,7,W-14,sh-14);
+ const ver='v'+VERSIONS[0].v+' · '+newsDate(VERSIONS[0].date).slice(0,-5),vw=textW(ver,22)+28;
+ button('news',0,sh-94,vw+28,94,()=>{newsOpen=true;SND.play('pick')},(w,h)=>{g.fillStyle='rgba(14,7,2,.55)';rr(12,h-54,vw,38,10);g.fill();ink(ver,12+vw/2,h-34,22,'#ffe8ae','center')});
  // the journey: six dungeons on a snaking path, 1-3 left to right, 4-6 back
  const lvl=chapterLevel(camp,ch),[nm,hint]=biomes[el],lines=wrap(hint,620,22).slice(0,4),boss=nextGuard(ch),rule=wrap(boss.abil+': '+boss.text,620,20),cardH=176+lines.length*30+rule.length*26;
  const mh=min(214,max(150,floor((BY-sh-cardH-60)/2))),top=sh+14,r=46,two=mh>=196;// a row fits the medallion and a two-line name; the card takes the rest
@@ -4784,7 +4826,7 @@ function campScreen(){
  button('forja',W-12-fw,BY,fw,BH,()=>{forjaOpen=true;SND.play('pick')},(w,h,down)=>{
   panel(down?'buttonDown':'button',0,0,w,h);icon(g,'atk',w/2,h/2-14,46);fitted(tx('camp.forja'),w/2,h-24,w-24,type.note,P.woodDark,'center');
   if(n){drawSeal(g,'#2f8a3e',w-22,22,20,null);ink(String(n),w-22,23,24,'#fff3cf','center',true)}});
- if(forjaOpen)forjaDraw();
+ if(forjaOpen)forjaDraw();if(newsOpen)newsDraw();
  drawFx(true);drawFloats(true)
 }
 // The Forja: a sheet over the camp, its areas replace the camp's. Espada, Raposa and Armas, one row per buy.
@@ -5226,6 +5268,7 @@ document.addEventListener('keydown',e=>{
  if(e.repeat)return;SND.wake();
  if(menuOpen){if(e.key==='Escape')menuOpen=false;render();return}// keys never reach the game under the menu
  if(forjaOpen){if(e.key==='Escape')forjaOpen=false;render();return}// nor under the Forja (Space would leave)
+ if(newsOpen){if(e.key==='Escape')newsOpen=false;render();return}// nor under the versions
  if(tipOn()){if(e.key==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();tipNext()}render();return}// nor under the first-run tips
  if(journalOpen){journalKey(e);render();return}
  if((e.key==='j'||e.key==='J')&&!seq){visitBook();render();return}
