@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://fpicoitoj.github.io/foxygo/previa.png">
 <title>Foxygo</title><style>
 *{box-sizing:border-box}html,body{overscroll-behavior:none}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:#1d1014;overflow:hidden}#surround{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:brightness(.46) saturate(.8)}#world{position:relative;display:block;touch-action:none;box-shadow:0 0 0 3px #201116,0 0 0 5px #9a6a37,0 0 0 10px #32191a,0 0 0 12px #a17b46,0 12px 90px #000e;user-select:none;-webkit-tap-highlight-color:transparent}
-</style></head><body><canvas id="surround" aria-hidden="true" hidden width="1080" height="675"></canvas><canvas width="720" height="1280" id="world" aria-label="Vale do Carvalho · Jornada. Espaço para avançar um dia."></canvas><script>'use strict';
+</style></head><body><canvas id="surround" aria-hidden="true" hidden width="1080" height="675"></canvas><canvas width="720" height="1280" id="world" aria-label="Vale do Carvalho · Jornada. Espaço para avançar uma sala."></canvas><script>'use strict';
 // Language: tx('key',{name}) reads TXT[LANG]; a missing key falls back to pt, then to the key itself.
 // Node (tests, golden.json) stays in pt; the browser picks the saved choice or detectLang() in app.js.
 let LANG='pt';
@@ -26,8 +26,8 @@ const detectLang=()=>{const n=typeof navigator==='undefined'?null:navigator,l=n&
 const tx=(key,p={})=>String(TXT[LANG][key]??TXT.pt[key]??key).replace(/\{(\w+)\}/g,(m,k)=>k in p?p[k]:m);
 const TXT={
 pt:{
- 'menu.title':'Opções','menu.sound':'Som','menu.music':'Música','menu.lang':'Língua','menu.on':'Ligado','menu.off':'Desligado','menu.close':'Fechar',
- 'title':'Vale do Carvalho','lang.pt':'Português','lang.en':'English','aria':'Vale do Carvalho · Jornada. Espaço para avançar um dia.','dec':',',
+ 'menu.title':'Opções','menu.sound':'Som','menu.music':'Música','menu.speed':'Velocidade','menu.lang':'Língua','menu.on':'Ligado','menu.off':'Desligado','menu.close':'Fechar',
+ 'title':'Vale do Carvalho','lang.pt':'Português','lang.en':'English','aria':'Vale do Carvalho · Jornada. Espaço para avançar uma sala.','dec':',',
  'fx.stuck':'Preso!','fx.frozen':'Congelado!','fx.poisoned':'Envenenado!','fx.miss':'Falhou','fx.burn':'Queimadura ×{n}',
  'fx.burst':'Descarga sombria','fx.burstSub':'A energia que te roubaram voltou num golpe','fx.healCut':'Cura −50%',
  'fx.maxHp':'{s}{n} vida máx.','fx.coins':'+{n} moedas','fx.elite':'Elite das ruínas','fx.win':'Vitória!','fx.bad':'Má sorte!','fx.good':'Sorte!',
@@ -41,11 +41,11 @@ pt:{
  'g2.furia':'Fúria {n}','g2.furia.tip':'Congelar ou atordoar acalma-o','g2.furia.cast':'Os golpes dele ficam mais fortes',
  'ev.ok':'{n}% de êxito','fx.layer':'Crosta −{n}','fx.calm':'Fúria −{n}','fx.immune':'imune','fx.chargeX':'Carga sombria ×{x}',
  'fx.drain':'Dreno carregado ×{x}','fx.charge':'Carga sombria {n}%',
- 'hud.chapter':'Capítulo {i} · nível {l}','hud.day':'Dia {d}','hud.boss':'{g}!','hud.bossIn':'{g} em {n}','hud.level':'Nível {n}','hud.room':'Sala {n} de 10','hud.start':'À entrada',
- 'intro.sub':'J O R N A D A','intro.first':'O teu primeiro dia no bosque','intro.follow':'Segue o trilho até ao guardião.','intro.trail':'Trilho do guardião',
- 'note.first':'Dia 1 · Partes {prep} {nm}','note.later':'Dia {d} · A caminho do guardião','note.east':'. O trilho segue para leste.',
+ 'hud.chapter':'Capítulo {i} · nível {l}','hud.day':'Sala {d}','hud.boss':'{g}!','hud.bossIn':'{g} em {n}','hud.level':'Nível {n}','hud.room':'Sala {n} de 10','hud.start':'À entrada',
+ 'intro.sub':'J O R N A D A','intro.first':'Capítulo {i} · {nm}','intro.follow':'Segue o trilho até ao guardião.','intro.trail':'Trilho do guardião',
+ 'note.first':'Sala 1 · Partes {prep} {nm}','note.later':'Sala {d} · A caminho do guardião','note.east':'. O trilho segue para leste.',
  'diary.title':'Diário da jornada',
- 'mark.fork':'Dois caminhos','mark.chest':'Baú','mark.rest':'Fogueira','mark.tomorrow':' amanhã','mark.in':' daqui a {n} dias',
+ 'mark.fork':'Dois caminhos','mark.chest':'Baú','mark.rest':'Fogueira','mark.tomorrow':' na próxima sala','mark.in':' daqui a {n} salas',
  'btn.book':'Caderno','btn.fallen':'Caíste','btn.fighting':'Em combate','btn.skip':'Saltar','btn.go':'Avançar','btn.goRoom':'Avançar para a sala {n}','btn.boss':'Enfrentar o guardião',
  'tag.pnew':'PODER NOVO','fx.dano':'dano','fx.congela':'congela','fx.atordoa':'atordoa','fx.cura':'cura','fx.veneno':'veneno','fx.energia':'energia','fx.escudo':'escudo','tag.pup':'SOBE ↑','tag.pswap':'TROCAR PODER','card.pickOut':'Sai {n} · toca noutro para mudar','card.confirm':'Sai {n} · toca na carta para trocar','card.now':'Agora {r}: {t}','card.res3':'3 poderes de {e}','pco.combustao':'a Faísca sai o dobro num envenenado e dá 4× a todos','pco.vapor':'a Geada num inimigo a arder lança vapor de 3× a todos','pco.estilhaco':'o golpe da Geada dá o triplo','pco.sede':'o roubo da Sanguessuga cresce a cada golpe até 22%','pco.asa':'um abate no 1.º golpe enche a energia','pco.praga':'um envenenado que cai passa o veneno ao seguinte','pco.forja':'o golpe bloqueado pelo Bastião devolve 4,5× em fogo','pco.apogeu':'o especial atinge todos e dá +30 de energia','card.reroll':'Outras cartas','tag.evo':'EVOLUÇÃO','tag.special':'TROCAR ESPECIAL','tag.weapon':'TROCAR ARMA','tag.relic':'RELÍQUIA',
  'hint.asa':'Abate no 1.º golpe lança o especial.','hint.presa':'+20 de energia no 2.º golpe.','hint.combustao':'O especial causa mais 1× a todos.',
@@ -57,21 +57,20 @@ pt:{
  'card.combo':'COMBO · ','card.lose':'Perdes {l}','card.and':' e ','card.prompt':'Escolhe uma carta','card.eliteSub':'Vitória nas ruínas · escolhe a recompensa',
  'chest.elite':'Baú da elite','chest.named':'Baú {g}','grade.0':'comum','grade.1':'raro','grade.2':'épico','grade.3':'lendário',
  'camp.title':'Acampamento','camp.won':' · vencido {n}×','camp.fox':'A tua raposa · ataque {a} · vida {h} · defesa {d}',
- 'camp.canBuy':'Podes comprar: {s}','camp.coinsP':'({n} moedas)','camp.needFor':'Faltam {n} moedas para','camp.short':'Faltam {n} moedas',
+ 'camp.short':'Faltam {n} moedas',
  'camp.bought':'Comprado {n}×','camp.half':' · até metade do golpe','camp.none':'Ainda não compraste','camp.coins':'{n} moedas',
  'camp.buy':'Comprar','camp.need':'Faltam {n}','camp.depart':'Partir','camp.level':'{nm} · nível {l}',
  'camp.k.atk':'Fio','camp.k.rit':'Ritmo','camp.k.slot':'Encaixes','camp.k.hp':'Vida','camp.k.def':'Defesa','camp.lv':'Nível {n}','camp.lvCap':'Nível {n}/{c}','camp.max':'Máx.','camp.pick':'Usar','camp.on':'Em uso',
- 'camp.enter':'Entrar','news.title':'O que mudou','news.months':'jan fev mar abr mai jun jul ago set out nov dez','camp.forja':'Forja','camp.boss':'Guardião: {n}','camp.bossA':'Guardiã: {n}','forja.fox':'Ataque {a} · Vida {h} · Defesa {d}',
+ 'camp.enter':'Entrar','news.title':'O que mudou','news.months':'jan fev mar abr mai jun jul ago set out nov dez','camp.forja':'Forja','camp.boss':'Guardião: {n}','camp.bossA':'Guardiã: {n}','camp.bossNow':'Guardião desta vez: {n}','camp.bossNowA':'Guardiã desta vez: {n}','forja.fox':'Ataque {a} · Vida {h} · Defesa {d}',
  'forja.g.espada':'Espada','forja.g.raposa':'Raposa','forja.g.armas':'Armas','forja.rit0':'Golpe a cada 0,9 s','forja.rit1':'Golpe a cada 0,8 s',
- 'end.beaten':'{nm} vencido','end.reached':'{nm} · chegaste ao dia {d} de 10','end.coins':'+{n} moedas nesta expedição',
- 'end.total':'Total no acampamento · {n} moedas','end.newCh':'Novo capítulo: {nm}','end.newPw':'Novos poderes: {e}','forja.lock':'Vence o capítulo {n}','end.repeat':'Repetir este capítulo: nível {l}',
- 'end.open':'Capítulo {n} já está aberto','end.beat':'Vence o guardião para abrir o capítulo {n}',
- 'end.gift':'Nova dádiva · {r}','end.found':'Descobriste {c}','end.kills':'{n} inimigos vencidos','end.kill1':'1 inimigo vencido',
- 'end.campSub':'Comprar melhorias e escolher o capítulo','end.forja':'Ir à Forja','end.goOn':'Continuar para {a} {nm}','end.goOnSub':'+{c}% moedas · cura {h}% · inimigos mais fortes','end.back':'Voltar ao acampamento','end.backSub':'Comprar na Forja','hud.chain':'Corrente {n} · moedas +{p}%','tip.ok':'Percebi','tip.0':'Avança sala a sala até ao guardião.','tip.1':'Os poderes disparam sozinhos nas lutas. Escolhe-os quando sobes de nível.','tip.2':'Ganhas moedas mesmo se perderes. No acampamento, a Forja torna-te mais forte.','end.retry':'Tentar de novo'
+ 'end.reached':'{nm} · chegaste à sala {d} de 10','end.coins':'+{n} moedas nesta expedição',
+ 'end.pCoins':'moedas','end.pCh':'capítulo novo','end.pPw':'poderes novos','end.pGift':'dádiva nova','end.pCombo':'combinação',
+ 'end.enter':'Entras com','end.resist':'resistem','end.weak':'fracos a','end.carry':'Os teus poderes seguem contigo.','end.carryR1':'Levas os teus poderes: o de {e} dá menos dano.','end.carryR':'Levas os teus poderes: os {n} de {e} dão menos dano.','end.heal':'cura +{n}','end.forjaMiss':'Forja · {k}: faltam {n} moedas','end.forjaOk':'Forja · {k}: já podes comprar','forja.lock':'Vence o capítulo {n}',
+ 'end.goOn':'Continuar para {a} {nm}','end.goOnSub':'+{c}% moedas · inimigos mais fortes','end.back':'Voltar ao acampamento','hud.chain':'Corrente {n} · moedas +{p}%','tip.ok':'Percebi','tip.0':'Avança sala a sala até ao guardião.','tip.1':'Os poderes disparam sozinhos nas lutas. Escolhe-os quando sobes de nível.','tip.2':'Ganhas moedas mesmo se perderes. No acampamento, a Forja torna-te mais forte.',
 },
 en:{
- 'menu.title':'Options','menu.sound':'Sound','menu.music':'Music','menu.lang':'Language','menu.on':'On','menu.off':'Off','menu.close':'Close',
- 'title':'Foxygo','aria':'Foxygo · Journey. Space moves one day on.','dec':'.',
+ 'menu.title':'Options','menu.sound':'Sound','menu.music':'Music','menu.speed':'Speed','menu.lang':'Language','menu.on':'On','menu.off':'Off','menu.close':'Close',
+ 'title':'Foxygo','aria':'Foxygo · Journey. Space moves one room on.','dec':'.',
  'fx.stuck':'Stuck!','fx.frozen':'Frozen!','fx.poisoned':'Poisoned!','fx.miss':'Miss','fx.burn':'Burn ×{n}',
  'fx.burst':'Shadow burst','fx.burstSub':'The energy they stole came back in one hit','fx.healCut':'Healing −50%',
  'fx.maxHp':'{s}{n} max health','fx.coins':'+{n} coins','fx.elite':'Ruins elite','fx.win':'Victory!','fx.bad':'Bad luck!','fx.good':'Good luck!',
@@ -85,11 +84,11 @@ en:{
  'g2.furia':'Fury {n}','g2.furia.tip':'Freezing or stunning calms it','g2.furia.cast':'Its blows get harder',
  'ev.ok':'{n}% success','fx.layer':'Crust −{n}','fx.calm':'Fury −{n}','fx.immune':'immune','fx.chargeX':'Shadow charge ×{x}',
  'fx.drain':'Drain charged ×{x}','fx.charge':'Shadow charge {n}%',
- 'hud.chapter':'Chapter {i} · level {l}','hud.day':'Day {d}','hud.boss':'{g}!','hud.bossIn':'{g} in {n}','hud.level':'Level {n}','hud.room':'Room {n} of 10','hud.start':'At the entrance',
- 'intro.sub':'J O U R N E Y','intro.first':'Your first day in the woods','intro.follow':'Follow the trail to the guardian.','intro.trail':'Guardian trail',
- 'note.first':'Day 1 · You set out for {nm}','note.later':'Day {d} · On the way to the guardian','note.east':'. The trail goes east.',
+ 'hud.chapter':'Chapter {i} · level {l}','hud.day':'Room {d}','hud.boss':'{g}!','hud.bossIn':'{g} in {n}','hud.level':'Level {n}','hud.room':'Room {n} of 10','hud.start':'At the entrance',
+ 'intro.sub':'J O U R N E Y','intro.first':'Chapter {i} · {nm}','intro.follow':'Follow the trail to the guardian.','intro.trail':'Guardian trail',
+ 'note.first':'Room 1 · You set out for {nm}','note.later':'Room {d} · On the way to the guardian','note.east':'. The trail goes east.',
  'diary.title':'Journey diary',
- 'mark.fork':'Two paths','mark.chest':'Chest','mark.rest':'Campfire','mark.tomorrow':' tomorrow','mark.in':' in {n} days',
+ 'mark.fork':'Two paths','mark.chest':'Chest','mark.rest':'Campfire','mark.tomorrow':' in the next room','mark.in':' in {n} rooms',
  'btn.book':'Notebook','btn.fallen':'You fell','btn.fighting':'Fighting','btn.skip':'Skip','btn.go':'Go on','btn.goRoom':'Go to room {n}','btn.boss':'Face the guardian',
  'tag.pnew':'NEW POWER','fx.dano':'damage','fx.congela':'freeze','fx.atordoa':'stun','fx.cura':'heal','fx.veneno':'poison','fx.energia':'energy','fx.escudo':'shield','tag.pup':'RANK ↑','tag.pswap':'SWAP POWER','card.pickOut':'Out: {n} · tap another to change','card.confirm':'Out: {n} · tap the card to swap','card.now':'Now {r}: {t}','card.res3':'3 {e} powers','pco.combustao':'sparks fly twice as often on a poisoned foe and hit all for 4×','pco.vapor':'freezing a burning foe sends 3× steam at all','pco.estilhaco':'the freeze hit deals triple','pco.sede':'the life drain grows each hit, up to 22%','pco.asa':'a kill on the first hit fills your energy','pco.praga':'a poisoned foe that falls passes the poison on','pco.forja':'a blocked hit returns 4.5× as fire','pco.apogeu':'the special hits all and gives +30 energy','card.reroll':'Other cards','tag.evo':'EVOLUTION','tag.special':'SWAP SPECIAL','tag.weapon':'SWAP WEAPON','tag.relic':'RELIC',
  'hint.asa':'A kill on the 1st hit fires the special.','hint.presa':'+20 energy on the 2nd hit.','hint.combustao':'The special hits all foes for 1× more.',
@@ -101,17 +100,16 @@ en:{
  'card.combo':'COMBO · ','card.lose':'You lose {l}','card.and':' and ','card.prompt':'Pick a card','card.eliteSub':'Victory in the ruins · pick your reward',
  'chest.elite':'Elite chest','chest.named':'{g} chest','grade.0':'Common','grade.1':'Rare','grade.2':'Epic','grade.3':'Legendary',
  'camp.title':'Camp','camp.won':' · won {n}×','camp.fox':'Your fox · attack {a} · health {h} · defence {d}',
- 'camp.canBuy':'You can buy: {s}','camp.coinsP':'({n} coins)','camp.needFor':'{n} more coins for','camp.short':'{n} coins short',
+ 'camp.short':'{n} coins short',
  'camp.bought':'Bought {n}×','camp.half':' · up to half the hit','camp.none':'Not bought yet','camp.coins':'{n} coins',
  'camp.buy':'Buy','camp.need':'{n} short','camp.depart':'Set out','camp.level':'{nm} · level {l}',
  'camp.k.atk':'Edge','camp.k.rit':'Pace','camp.k.slot':'Slots','camp.k.hp':'Health','camp.k.def':'Defence','camp.lv':'Level {n}','camp.lvCap':'Level {n}/{c}','camp.max':'Max.','camp.pick':'Use','camp.on':'In use',
- 'camp.enter':'Enter','news.title':'What changed','news.months':'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec','camp.forja':'Forge','camp.boss':'Guardian: {n}','camp.bossA':'Guardian: {n}','forja.fox':'Attack {a} · Health {h} · Defence {d}',
+ 'camp.enter':'Enter','news.title':'What changed','news.months':'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec','camp.forja':'Forge','camp.boss':'Guardian: {n}','camp.bossA':'Guardian: {n}','camp.bossNow':'Guardian this time: {n}','camp.bossNowA':'Guardian this time: {n}','forja.fox':'Attack {a} · Health {h} · Defence {d}',
  'forja.g.espada':'Sword','forja.g.raposa':'Fox','forja.g.armas':'Weapons','forja.rit0':'A blow every 0.9 s','forja.rit1':'A blow every 0.8 s',
- 'end.beaten':'{nm} beaten','end.reached':'{nm} · you reached day {d} of 10','end.coins':'+{n} coins this run',
- 'end.total':'Camp total · {n} coins','end.newCh':'New chapter: {nm}','end.newPw':'New powers: {e}','forja.lock':'Win chapter {n}','end.repeat':'Replay this chapter: level {l}',
- 'end.open':'Chapter {n} is already open','end.beat':'Beat the guardian to open chapter {n}',
- 'end.gift':'New gift · {r}','end.found':'You found {c}','end.kills':'{n} foes beaten','end.kill1':'1 foe beaten',
- 'end.campSub':'Buy upgrades and pick a chapter','end.forja':'Go to the Forge','end.goOn':'Go on to {nm}','end.goOnSub':'+{c}% coins · heal {h}% · tougher foes','end.back':'Back to camp','end.backSub':'Shop at the Forge','hud.chain':'Chain {n} · coins +{p}%','tip.ok':'Got it','tip.0':'Go room by room to the guardian.','tip.1':'Powers fire on their own in fights. Pick them when you level up.','tip.2':'You earn coins even if you lose. At the camp, the Forge makes you stronger.','end.retry':'Try again'
+ 'end.reached':'{nm} · you reached room {d} of 10','end.coins':'+{n} coins this run',
+ 'end.pCoins':'coins','end.pCh':'new chapter','end.pPw':'new powers','end.pGift':'new gift','end.pCombo':'combo',
+ 'end.enter':'You enter with','end.resist':'resist','end.weak':'weak to','end.carry':'Your powers go with you.','end.carryR1':'Your powers go with you: the {e} one deals less.','end.carryR':'Your powers go with you: the {n} {e} ones deal less.','end.heal':'heal +{n}','end.forjaMiss':'Forge · {k}: {n} coins short','end.forjaOk':'Forge · {k}: you can buy it now','forja.lock':'Win chapter {n}',
+ 'end.goOn':'Go on to {nm}','end.goOnSub':'+{c}% coins · tougher foes','end.back':'Back to camp','hud.chain':'Chain {n} · coins +{p}%','tip.ok':'Got it','tip.0':'Go room by room to the guardian.','tip.1':'Powers fire on their own in fights. Pick them when you level up.','tip.2':'You earn coins even if you lose. At the camp, the Forge makes you stronger.',
 }};
 if(typeof module!=='undefined')module.exports={TXT,tx,setLang,detectLang,langHooks,get LANG(){return LANG}};
 </script>
@@ -1718,16 +1716,16 @@ const events={
   ['Forjar · −15% vida máx.',0,(r,c)=>{shrink(r,.15,c);const k=upgradable(r).sort((a,b)=>lv(r,a)-lv(r,b))[0];r.kit[k].lv++;c.push([name(r,k)+pe(' nível ',' level ')+lv(r,k),'item']);return 'Martelaste até o metal cantar.'}],
   ['Seguir caminho',0,()=>'Deixaste a forja a arder sozinha.']]],
  ponte:['Uma ponte de cordas balança sobre um abismo.',[
-  ['Atravessar',.5,(r,c)=>{gain(r,unit(r)*3,c);return 'Chegaste ao outro lado com o coração aos saltos.'},(r,c)=>{harm(r,.25,c);return 'Uma corda partiu e caíste nas silvas.'}],
-  ['Dar a volta',0,(r,c)=>{gain(r,unit(r),c);return 'Deste a volta pelo vale, devagar e seguro.'}]]],
- fonte:['Uma fonte gelada brilha entre as raízes.',[
+  ['Atravessar',.5,(r,c)=>{gain(r,unit(r)*3,c);return 'Chegaste ao outro lado com o coração aos saltos.'},(r,c)=>{harm(r,.25,c);return 'Uma corda partiu e caíste nas pedras.'}],
+  ['Dar a volta',0,(r,c)=>{gain(r,unit(r),c);return 'Deste a volta, devagar e em segurança.'}]]],
+ fonte:['Uma fonte brilha entre as pedras.',[
   ['Beber',.6,(r,c)=>{grow(r,5,c);heal(r,.4,c);return 'A água encheu-te de vigor.'},(r,c)=>{harm(r,.1,c);return 'A água estava turva e fez-te mal.'}],
   ['Encher o cantil',0,(r,c)=>{heal(r,.15,c);return 'Bebeste com cuidado e seguiste.'}]]],
  mercador:['Um mercador ambulante troca força por vigor.',[
   ['−1 ataque · +12 vida máx.',0,(r,c)=>{r.plus.atk--;c.push([pe('−1 de ataque','−1 attack'),'bad']);grow(r,12,c);return 'Trocaste força por vigor.'}],
   ['−15% vida máx. · +2 ataque',0,(r,c)=>{shrink(r,.15,c);r.plus.atk+=2;c.push([pe('+2 de ataque','+2 attack'),'good']);return 'Trocaste vigor por força.'}]]],
  ninho:['Um ninho de corvos guarda algo que brilha.',[
-  ['Trepar',.4,(r,c)=>{r.pend.push({type:'chest'});return 'Lá no alto havia um pequeno baú.'},(r,c)=>{harm(r,.2,c);return 'Os corvos atacaram e caíste do ramo.'}],
+  ['Trepar',.4,(r,c)=>{r.pend.push({type:'chest'});return 'Lá no alto havia um pequeno baú.'},(r,c)=>{harm(r,.2,c);return 'Os corvos atacaram e caíste lá de cima.'}],
   ['Ignorar',0,()=>'Deixaste os corvos em paz.']]],
  cadinho:['Um cadinho a ferver derrete um poder para reforçar outro.',[
   [o=>'Fundir · +20% da vida · −'+pname(o.out,o.k)+' · +'+pname(...o.g[0]),0,(r,c,o)=>{evDrop(r,o.out,c);evTake(r,o.g[0],c);heal(r,.2,c);return 'Um poder derreteu-se e o outro saiu mais forte.'}],
@@ -1757,18 +1755,18 @@ const events5={
  viajante:[[o=>pe('Ajudar · +5 vida máx. · +'+o.xp+' XP · −15% da vida se falhar','Help · +5 max health · +'+o.xp+' XP · −15% health if it fails'),.67,events.viajante[1][0][2],events.viajante[1][0][3]],
   [()=>pe('Poupar forças · +15% da vida','Save strength · +15% health'),0,(r,c)=>{heal(r,.15,c);return 'Seguiste caminho sem olhar para trás.'}]],
  altar:[[()=>pe('Dar sangue · +2 níveis do especial · −10% vida máx.','Give blood · +2 special levels · −10% max health'),0,(r,c)=>{shrink(r,.1,c);r.spLv+=2;c.push([specials[r.sp][0]+' +'+r.spLv+pe(' mais forte',' stronger'),'item',r.sp]);return 'O altar bebeu o sangue e o teu especial ficou mais forte.'}],events.altar[1][1]],
- ponte:[[o=>pe('Atravessar · +'+o.xp+' XP · −10% da vida se falhar','Cross · +'+o.xp+' XP · −10% health if it fails'),.6,(r,c,o)=>{gain(r,o.xp,c);return 'Chegaste ao outro lado com o coração aos saltos.'},(r,c)=>{harm(r,.1,c);return 'Uma corda partiu e caíste nas silvas.'}],
-  [()=>pe('Dar a volta · +10% da vida','Go around · +10% health'),0,(r,c)=>{heal(r,.1,c);return 'Deste a volta pelo vale, devagar e seguro.'}]],
+ ponte:[[o=>pe('Atravessar · +'+o.xp+' XP · −10% da vida se falhar','Cross · +'+o.xp+' XP · −10% health if it fails'),.6,(r,c,o)=>{gain(r,o.xp,c);return 'Chegaste ao outro lado com o coração aos saltos.'},(r,c)=>{harm(r,.1,c);return 'Uma corda partiu e caíste nas pedras.'}],
+  [()=>pe('Dar a volta · +10% da vida','Go around · +10% health'),0,(r,c)=>{heal(r,.1,c);return 'Deste a volta, devagar e em segurança.'}]],
  fonte:[[()=>pe('Beber · +50% da vida · −10% da vida se falhar','Drink · +50% health · −10% health if it fails'),.6,(r,c)=>{heal(r,.5,c);return 'A água encheu-te de vigor.'},events.fonte[1][0][3]],
   [()=>pe('Encher o cantil · +4 vida máx.','Fill the flask · +4 max health'),0,(r,c)=>{grow(r,4,c);return 'Bebeste com cuidado e seguiste.'}]],
  mercador:[[()=>pe('−1 ataque · +5 vida máx.','−1 attack · +5 max health'),0,(r,c)=>{r.plus.atk--;c.push([pe('−1 de ataque','−1 attack'),'bad']);grow(r,5,c);return 'Trocaste força por vigor.'}],
   [()=>pe('−10% vida máx. · +4 ataque','−10% max health · +4 attack'),0,(r,c)=>{shrink(r,.1,c);r.plus.atk+=4;c.push([pe('+4 de ataque','+4 attack'),'good']);return 'Trocaste vigor por força.'}]],
- ninho:[[()=>pe('Trepar · +1 baú · −15% da vida se falhar','Climb · +1 chest · −15% health if it fails'),.5,events.ninho[1][0][2],(r,c)=>{harm(r,.15,c);return 'Os corvos atacaram e caíste do ramo.'}],events.ninho[1][1]]
+ ninho:[[()=>pe('Trepar · +1 baú · −15% da vida se falhar','Climb · +1 chest · −15% health if it fails'),.5,events.ninho[1][0][2],(r,c)=>{harm(r,.15,c);return 'Os corvos atacaram e caíste lá de cima.'}],events.ninho[1][1]]
 };
 const evOf=p=>p.o&&events5[p.id]||events[p.id][1];// the options of a pending event
 const evOffer=(r,id)=>r.powers&&events5[id]?{g:[null,null],xp:unit(r)*(id==='ponte'?4:2)}:events[id][2]?.(r);
-const luck={bad:[['Tropeçaste numa raiz escondida.',.1],['Uma chuva fria estragou parte das provisões.',.08],['Um corvo roubou-te a ração do dia.',.12]],
- good:[['Encontraste bagas maduras junto ao trilho.',(r,c)=>heal(r,.15,c)],['Um eremita partilhou um conselho antigo.',(r,c)=>gain(r,unit(r)*2,c)],['Achaste uma pedra de afiar perdida.',(r,c)=>{r.plus.atk++;c.push([pe('+1 de ataque','+1 attack'),'good'])}]]};
+const luck={bad:[['Tropeçaste numa pedra solta.',.1],['Perdeste parte das provisões pelo caminho.',.08],['Um corvo roubou-te a ração do dia.',.12]],
+ good:[['Encontraste comida guardada junto ao trilho.',(r,c)=>heal(r,.15,c)],['Um eremita partilhou um conselho antigo.',(r,c)=>gain(r,unit(r)*2,c)],['Achaste uma pedra de afiar perdida.',(r,c)=>{r.plus.atk++;c.push([pe('+1 de ataque','+1 attack'),'good'])}]]};
 const eventsFor=r=>Object.keys(events).filter(k=>events[k][2]?events[k][2](r):k!=='forja'||upgradable(r).length);
 const evLabel=(p,i)=>{const l=evOf(p)[i][0];return typeof l==='function'?l(p.o):l};
 // 4B: the next event comes from the third of the list seen longest ago. r.ev lists the ids, oldest first, and starts from the camp's.
@@ -1816,19 +1814,19 @@ const PTXT={faisca:(x,p)=>pc(p)+' por golpe: bola de fogo de '+num(x)+'× o ataq
  estalactite:(x,p)=>pc(p)+' por golpe: estalactite de '+num(x)+'× o ataque',escudogelo:(x,p,y)=>'Corta '+pct(x)+' do dano de fogo e '+pct(y)+' do resto',
  peconha:(x,p)=>pc(p)+' por golpe: envenena com '+num(x)+'× o ataque',espinho:x=>'Quem te bate fica envenenado com '+num(x)+'× o ataque',
  seiva:x=>'Imune a veneno · recuperas '+pct(x)+' da vida por segundo',sanguessuga:x=>'A cada 2 golpes, roubas '+pct(x)+' do dano em vida',
- colheita:(x,p,y,z)=>'Cada abate cura '+pct(x)+' e dá '+y+' de energia · +'+pct(z)+' de dano a inimigos fracos',eclipse:x=>'O especial atinge todos com '+num(x)+'× o ataque',
+ colheita:(x,p,y,z)=>'Cada abate cura '+pct(x)+' e dá '+y+' de energia · +'+pct(z)+' de dano a inimigos fracos',eclipse:x=>'Com a energia cheia, o especial atinge todos com '+num(x)+'× o ataque',
  atordoar:(x,p)=>pc(p)+' por golpe: atordoa '+num(x)+' s',pesada:x=>'A cada 3 golpes, '+num(x)+'× o dano, fura a armadura',
  bastiao:(x,p,y)=>'Bloqueia 1 golpe em cada '+x+' e o seu efeito · corta '+pct(y)+' do resto',carga:(x,p,y)=>'Começas a luta com '+x+' de energia · guardas '+y+' depois do especial',
- pena:x=>'O primeiro golpe dá '+num(x)+'× o dano',eco:x=>'O especial ecoa sempre com '+pc(x)+' do dano'};
+ pena:x=>'O primeiro golpe dá '+num(x)+'× o dano',eco:x=>'Com a energia cheia lanças o especial, que ecoa com '+pc(x)+' do dano'};
 const PTXT_EN={faisca:(x,p)=>pc(p)+' per hit: fireball for '+num(x)+'× attack',brasa:x=>'Every 3 hits, burns for '+num(x)+'× attack',
  fenix:(x,p,y)=>'When you fall, you rise once with '+pct(x)+' health · heals '+pct(y)+' on a win',geada:x=>'Every 4 hits, freezes for '+num(x)+' s',
  estalactite:(x,p)=>pc(p)+' per hit: icicle for '+num(x)+'× attack',escudogelo:(x,p,y)=>'Cuts '+pct(x)+' of fire damage and '+pct(y)+' of the rest',
  peconha:(x,p)=>pc(p)+' per hit: poisons for '+num(x)+'× attack',espinho:x=>'Whoever hits you is poisoned for '+num(x)+'× attack',
  seiva:x=>'Immune to poison · heal '+pct(x)+' health per second',sanguessuga:x=>'Every 2 hits, steal '+pct(x)+' of the damage as health',
- colheita:(x,p,y,z)=>'Each kill heals '+pct(x)+' and gives '+y+' energy · +'+pct(z)+' damage to weak foes',eclipse:x=>'The special hits all foes for '+num(x)+'× attack',
+ colheita:(x,p,y,z)=>'Each kill heals '+pct(x)+' and gives '+y+' energy · +'+pct(z)+' damage to weak foes',eclipse:x=>'At full energy, the special hits all foes for '+num(x)+'× attack',
  atordoar:(x,p)=>pc(p)+' per hit: stuns for '+num(x)+' s',pesada:x=>'Every 3 hits, '+num(x)+'× damage that pierces armour',
  bastiao:(x,p,y)=>'Blocks 1 hit in every '+x+' and its effect · cuts '+pct(y)+' of the rest',carga:(x,p,y)=>'Start each fight with '+x+' energy · keep '+y+' after the special',
- pena:x=>'Your first hit deals '+num(x)+'× damage',eco:x=>'The special always echoes for '+pc(x)+' of its damage'};
+ pena:x=>'Your first hit deals '+num(x)+'× damage',eco:x=>'At full energy you use your special, and it echoes for '+pc(x)+' of its damage'};
 const ptext=(id,k)=>{const P=POWERS[id],j=k-1;return (isEn()?PTXT_EN:PTXT)[id](P.v[j],P.p?.[j],P.v2?.[j],P.v3?.[j])};
 function pcard(r,c){
  if(c.kind==='rest')return [pe('Descanso','Rest'),pe('Cura 25% da vida','Heals 25% health')];
@@ -1926,8 +1924,8 @@ function say(r,text,chips=[]){r.log.push({day:r.day,text,chips});if(r.log.length
 function choices(r){
  const p=r.pend[0];if(!p||r.dead||r.won)return null;
  if(p.type==='gift')return [pe('Uma dádiva','A gift'),pe('Escolhe uma para esta jornada','Pick one for this journey'),p.cards.map(c=>card(r,c))];
- if(p.type==='fork')return [pe('Dois caminhos','Two paths'),pe('Escolhe o trilho de amanhã',"Pick tomorrow's trail"),[
-  [pe('Trilho da fonte','Spring trail'),pe('+4 de vida máxima e cura de 30% agora. Amanhã, combate normal.','+4 max health and heal 30% now. A normal fight tomorrow.')],
+ if(p.type==='fork')return [pe('Dois caminhos','Two paths'),pe('Escolhe o trilho da próxima sala',"Pick the next room's trail"),[
+  [pe('Trilho da fonte','Spring trail'),pe('+4 de vida máxima e cura de 30% agora. Na próxima sala, combate normal.','+4 max health and heal 30% now. A normal fight in the next room.')],
   [pe('Ruínas da elite','Elite ruins'),(r.powers?pe('Se venceres, escolhes um de dois poderes de grau II.','Win and you pick one of two rank II powers.'):pe('Se venceres, podes levar ','Win and you can take ')+(p.reward?relics[p.reward].name+' · '+relics[p.reward].text:pe('+1 de ataque ou +8 de vida máxima','+1 attack or +8 max health')))]]];
  if(p.cards)return [pe({level:'Subiste de nível!',chest:'Baú',relic:'Relíquia'},{level:'Level up!',chest:'Chest',relic:'Relic'})[p.type],p.type==='level'?pe('Nível '+r.lvl+' · escolhe uma carta','Level '+r.lvl+' · pick a card'):p.type==='relic'?pe('O guardião guardava relíquias · escolhe uma','The guardian kept relics · pick one'):r.powers?pe('Escolhe um poder','Pick a power'):pe('Escolhe uma peça','Pick an item'),p.cards.map(c=>card(r,c))];
  if(p.type==='branch')return [p.ramo?pe('Elemento','Element'):pe('Evolução','Evolution'),gname(r,p.item)+(p.ramo?'':pe(' nível 3',' level 3'))+pe(' · escolhe o elemento',' · pick the element'),ways(p).map(b=>[named(gname(r,p.item),b),p.ramo?pe('Ramos: ','Branches: ')+RAMOS[p.item][b].map(o=>o.name).join(pe(' ou ',' or '))+pe(' · No grau III: ',' · At rank III: ')+perk(p.item,b,0):perk(p.item,b,0)])];
@@ -1959,7 +1957,7 @@ function choose(r,i,out){
  }else if(p.type==='fork'){
   if(i){
    r.elite={step:r.step+1,reward:p.reward};
-   say(r,pe('Seguiste para as ruínas. Amanhã enfrentas a elite.','You headed for the ruins. Tomorrow you face the elite.'))
+   say(r,pe('Seguiste para as ruínas. A elite espera na próxima sala.','You headed for the ruins. The elite waits in the next room.'))
   }else{
    grow(r,4,chips);heal(r,.3,chips);
    say(r,pe('Bebeste da fonte e recuperaste o vigor.','You drank from the spring and got your strength back.'),chips)
@@ -2011,7 +2009,7 @@ function advance(r){
   const s=Math.round(sim.end/10)+' s';
   if(!sim.win){r.dead=true;r.pend=[];say(r,isEn()?(n>1&&!f.boss?many+'they knocked you down after '+s+'.':'The '+fn+(duo?' and its minion':'')+' knocked you down after '+s+'.'):n>1&&!f.boss?many+'derrubaram-te ao fim de '+s+'.':(f.the==='a'?'A ':'O ')+f.name+(duo?' e o seu lacaio derrubaram-te':' derrubou-te')+' ao fim de '+s+'.',chips);sayProcs(r,sim);return {type,sim}}
   coin(r,foes.reduce((a,e)=>a+(e.boss?T.coin.boss:e.elite?T.coin.elite:T.coin.foe),0),chips);
-  gain(r,foes.reduce((a,e)=>a+e.xp,0),chips);
+  const l0=r.lvl,k0=chips.length;gain(r,foes.reduce((a,e)=>a+e.xp,0),chips);const up=chips.slice(k0+1).map(c=>c[0]).join(' · ');
   fire(hooks(r),'win',r,chips);
   // Only award loot on victory. Level-ups cannot grant relics, so both cards
   // are still valid even if another choice comes before this chest.
@@ -2021,7 +2019,10 @@ function advance(r){
    r.pend.push({type:'chest',elite:true,cards})
   }
   if(f.boss){r.won=true;r.bosses=(r.bosses||0)+1;r.pend=[]}
-  say(r,isEn()?(elite?'You beat the elite and won the ruins chest!':f.boss?'You defeated the '+fn+', guardian '+biomes[r.el][2]+' '+biomes[r.el][0]+(duo?', and its minion!':'!'):n>1?many+'you beat them in '+s+'.':'You beat the '+fn+' in '+s+'.'):elite?'Venceste a elite e ganhaste o baú das ruínas!':f.boss?'Derrotaste '+f.the+' '+f.name+', '+(f.the==='a'?'guardiã ':'guardião ')+biomes[r.el][2]+' '+biomes[r.el][0]+(duo?', e o seu lacaio!':'!'):n>1?many+'venceste-os em '+s+'.':'Venceste '+f.the+' '+f.name+' em '+s+'.',chips);sayProcs(r,sim)
+  say(r,isEn()?(elite?'You beat the elite and won the ruins chest!':f.boss?'You defeated the '+fn+', guardian '+biomes[r.el][2]+' '+biomes[r.el][0]+(duo?', and its minion!':'!'):n>1?many+'you beat them in '+s+'.':'You beat the '+fn+' in '+s+'.'):elite?'Venceste a elite e ganhaste o baú das ruínas!':f.boss?'Derrotaste '+f.the+' '+f.name+', '+(f.the==='a'?'guardiã ':'guardião ')+biomes[r.el][2]+' '+biomes[r.el][0]+(duo?', e o seu lacaio!':'!'):n>1?many+'venceste-os em '+s+'.':'Venceste '+f.the+' '+f.name+' em '+s+'.',chips);
+  // the guardian ends the chapter, so its level-up brings the bonus but no card: say so
+  if(f.boss&&r.powers&&r.lvl>l0)say(r,pe('Subiste ao nível ','You reached level ')+r.lvl+': '+up+pe('. O guardião não dá carta.','. Guardians give no card.'));
+  sayProcs(r,sim)
  }else if(type==='fork'){
   const reward=r.powers?(relicCards(r,rand,1),null):relicCards(r,rand,1)[0]?.id||null;// same draws either way
   // Compare what this exact build can withstand. Show a broad risk band,
@@ -2108,17 +2109,17 @@ const EN={
  events:{viajante:['A hurt traveller asks for help by the trail.',[['Help','The traveller thanked you and shared his herbs.','It was an ambush. You barely got away.'],['Walk on','You walked on without looking back.']]],
   altar:['A stone altar asks for blood in return for power.',[['Give blood · +1 stronger special · −15% max health','The altar drank the blood and your special grew stronger.'],['Refuse','You left the altar alone.']]],
   forja:['An old forge still burns among the stones.',[['Forge · −15% max health','You hammered until the metal sang.'],['Walk on','You left the forge burning on its own.']]],
-  ponte:['A rope bridge sways over a chasm.',[['Cross','You reached the other side with your heart racing.','A rope snapped and you fell into the brambles.'],['Go around','You went around through the valley, slow and safe.']]],
-  fonte:['An icy spring shines among the roots.',[['Drink','The water filled you with strength.','The water was murky and made you sick.'],['Fill the flask','You drank with care and went on.']]],
+  ponte:['A rope bridge sways over a chasm.',[['Cross','You reached the other side with your heart racing.','A rope snapped and you fell on the rocks.'],['Go around','You went the long way round, slow and safe.']]],
+  fonte:['A spring shines among the stones.',[['Drink','The water filled you with strength.','The water was murky and made you sick.'],['Fill the flask','You drank with care and went on.']]],
   mercador:['A travelling merchant trades strength for vigour.',[['−1 attack · +12 max health','You traded strength for vigour.'],['−15% max health · +2 attack','You traded vigour for strength.']]],
-  ninho:["A crows' nest hides something shiny.",[['Climb','Up high there was a small chest.','The crows attacked and you fell off the branch.'],['Ignore','You left the crows alone.']]],
+  ninho:["A crows' nest hides something shiny.",[['Climb','Up high there was a small chest.','The crows attacked and you fell from up high.'],['Ignore','You left the crows alone.']]],
   cadinho:['A boiling crucible melts one power to strengthen another.',[[o=>'Melt · +20% health · −'+pname(o.out,o.k)+' · +'+pname(...o.g[0]),'One power melted and the other came out stronger.'],['Keep it all','You left the crucible boiling on its own.']]],
   eremita:['A hermit teaches a power to whoever gives him vigour.',[[o=>'Your element · −12% max health · +'+pname(...o.g[0]),'The hermit deepened what you already knew.'],[o=>'Another path · −6% max health · +'+pname(...o.g[1]),'The hermit showed you a new path.']]],
   raiz:['A living root wants to change one of your powers.',[[o=>'Accept · −8% max health · −'+pname(o.out,o.g[0][1])+' · +'+pname(...o.g[0]),'The root wrapped around you and a power changed element.'],['Refuse','You cut the root and went on.']]],
   corvo:['A crow offers strength, but it will warn the guardian.',[[o=>'Accept · guardian with +20% health · +'+pname(...o.g[0]),'The crow kept its promise and flew to the guardian.'],['Refuse','You shooed the crow away.']]],
   pedra:['An ancient stone pulses with your heartbeat.',[[o=>'Give life · −15% health · +'+pname(...o.g[0]),'The stone drank your life and a power grew.'],['Rest · +10% health','You leaned on the warm stone and recovered.']]]},
- luck:{bad:['You tripped on a hidden root.','A cold rain spoiled some of your food.','A crow stole your food for the day.'],
-  good:['You found ripe berries by the trail.','A hermit shared some old advice.','You found a lost whetstone.']},
+ luck:{bad:['You tripped on a loose stone.','You lost some of your food on the way.','A crow stole your food for the day.'],
+  good:['You found food stored by the trail.','A hermit shared some old advice.','You found a lost whetstone.']},
  gifts:{pena:'Look for the Axe to wake Falcon wing.',dente:'With the Knife, the 2nd hit gives 20 more energy.',
   gelo:'With the Hammer, the 3rd hit freezes and doubles the damage.',sombra:'With the Knife, you steal more and more health.',
   ambar:'With the Knife, the special charges in a few hits.',carga:'With the Fireball, open the fight by burning the group.',
@@ -3386,7 +3387,7 @@ function discover(sim){
   if(sim.win)run.kills=(run.kills||0)+sim.foes.length
  }
  const boss=sim?.win&&sim.foe.boss;
- const earned={elite:sim?.win&&sim.foe.elite,guardian:boss||run.biome>1,combo:book.combos.length,
+ const earned={elite:sim?.win&&sim.foe.elite,guardian:boss||run.biome>1,combo:book.combos.length||run.combos?.length,
   bond:reson(run).n>=2,perfect:boss&&!sim.events.some(e=>(e.type==='hurt'||e.type==='poison')&&e.n>0),set:book.relics.length===Object.keys(relics).length};
  for(const id of Object.keys(feats))if(earned[id]&&remember(book.feats,id)){
   book.unread=true;if(run.v!==4){continue}// 4B: the feat is recorded, but v 5 starts with powers, so no 3.0 gift is queued
@@ -3666,15 +3667,15 @@ let cutAt=-9;function cutFx(){if(ft-cutAt<1)return;cutAt=ft;float(HX-hs*10,heroT
 function coinFx(x,y){burst(x,y,12,'#ffd23f',240,{type:'spark',add:true,ay:300});ring(x,y,'#ffd23f',60)}
 // One result chip from the diary, replayed on the hero.
 const zeroEffect=t=>/^[+−-]?0(?:\s|%|$)/.test(t);
-function chipFx([t,kd],src){
+function chipFx([t,kd],src,i=0){
  if(zeroEffect(t))return;
- const n=(t.match(/\d+/)||[''])[0],good=kd!=='bad',y=heroTop();
+ const n=(t.match(/\d+/)||[''])[0],good=kd!=='bad',y=heroTop()-i*34;// one row per chip, so they never cover each other
  if(/XP/.test(t)){const [x,yy]=src||[front,GY-hs*12];float(x,min(yy-30,GY-hs*43),'+'+n+' XP',P.xp,34,{hop:16,life:1.1});xpFx(n,x,yy)}
  else if(/moedas|coins/.test(t)){float(HX,y-40,tx('fx.coins',{n}),P.gold,30,{hop:10,life:1.1});coinFx(HX,GY-hs*12)}
  else if(/vida máxima|max health/.test(t)){float(HX,y-40,tx('fx.maxHp',{s:good?'+':'−',n}),good?P.heal:P.dmg,28,{hop:10,life:1.1});if(good)ring(HX,GY-hs*7,P.heal,70)}
  else if(/vida/.test(t)){good?healFx(n,...src||[]):hurtFx(n)}
  else if(/ataque/.test(t))float(HX,y-40,(good?'+':'−')+n+' ataque',good?P.gold:P.dmg,30,{hop:10,life:1.1});
- else{float(HX,y-50,chipText(t),'#cfe6ff',26,{hop:8,life:1.5,vx:0});burst(HX,GY-hs*9,16,P.gold,220,{type:'spark',add:true})}
+ else{float(HX,y-50,chipText(t),'#cfe6ff',26,{hop:8,life:1.5,vx:0,w:620});burst(HX,GY-hs*9,16,P.gold,220,{type:'spark',add:true})}
 }
 // Stat change: the card icon (gains) or a red mote (losses) flies to the stat; the number is held until it lands.
 function statFx(st0,[x,y],ic){
@@ -3682,7 +3683,7 @@ function statFx(st0,[x,y],ic){
  for(const k in st){const d=st[k]-st0[k];if(!d)continue;held[k]+=d;
   fly(x,y,statAt[k],RY+RH/2,d>0?P.gold:P.dmg,()=>{held[k]-=d;pop[k]={at:now,col:d>0?k==='max'?P.heal:P.gold:P.dmg};ring(statAt[k],RY+RH/2,pop[k].col,30,{top:true})},{life:.6,bend:rnd(-60,60),size:d>0?5:8,ic:d>0?ic||(k==='max'?'heart':k):''})}
 }
-const react=(chips,src)=>chips.forEach((c,i)=>later(.1+i*.22,()=>chipFx(c,src)));
+const react=(chips,src)=>chips.forEach((c,i)=>later(.1+i*.22,()=>chipFx(c,src,i)));
 const holdGain=()=>{held.hp=max(0,run.hp-view.hp);held.prog=max(0,prog(run)-view.prog)};// call right after the model changed, before syncView
 
 // ---------- sequences: replays of what the model already decided ----------
@@ -3965,7 +3966,7 @@ function button(key,x,y,w,h,action,draw,o={}){
 }
 function plate(w,h,label,sub,down,dim,sm=112){// sm: room kept clear of the side arrows for the sub
  panel(down?'buttonDown':'button',0,0,w,h);
- const fs=min(type.action,(w-128)*type.action/max(1,textW(label,type.action,true))),y=h/2-(sub?14:0);
+ const fs=min(type.action,(w-172)*type.action/max(1,textW(label,type.action,true))),y=h/2-(sub?14:0);
  if(dim){g.fillStyle='rgba(30,18,8,.5)';rr(0,0,w,h,12);g.fill();ink(label,w/2,y,fs,'#f3e2bd','center',true,6)}
  else{ink(label,w/2,y+1,fs,'#fff3cf','center',true);ink(label,w/2,y,fs,P.woodDark,'center',true)}
  if(sub)ink(sub,w/2,y+fs*.5+16,min(type.note,type.note*(w-sm)/max(1,textW(sub,type.note))),P.woodDark,'center');// a long sub shrinks instead of spilling past the plate
@@ -4019,29 +4020,40 @@ function tray(){
   g.fillStyle='rgba(14,7,2,.55)';g.beginPath();g.arc(x,y,22,0,7);g.fill();g.save();g.translate(x,y);g.scale(s,s);icon(g,id,0,0,40);g.restore()});
  coinBadge(max(relX((run.rel||[]).length)-14,W-200),y,run.coins||0)
 }
+// The menu holds what no screen needs at that moment (notebook, versions); the seal says the notebook has news. The speed shows only in a fight.
 function controls(){
- button('menu',520,8,92,64,()=>{menuOpen=true},(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);g.fillStyle=P.woodDark;for(const y of [19,30,41])g.fillRect(w/2-20,y,40,6)});
- button('speed',620,8,88,64,changeSpeed,(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);ink(speed+'×',w/2,h/2,34,P.woodDark,'center',true)})
+ button('menu',616,8,92,64,()=>{menuOpen=true},(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);g.fillStyle=P.woodDark;for(const y of [19,30,41])g.fillRect(w/2-20,y,40,6);
+  if(book.unread)newSeal(w-12,14)});
+ if(fighting())button('speed',520,8,88,64,changeSpeed,(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);ink(speed+'×',w/2,h/2,34,P.woodDark,'center',true)})
 }
+// A quiet button: underlined text on the scroll, no plank.
+function linkText(w,h,label,size,down){const c=down?P.wax:P.inkBrown,l=min(w-20,textW(label,size));fitted(label,w/2,h/2,w-20,size,c,'center');g.fillStyle=c;g.fillRect((w-l)/2,h/2+size*.62,l,2)}
+function newSeal(x,y){drawSeal(g,P.wax,x,y,18,null);ink('!',x,y+1,25,'#fff3cf','center',true)}
 const spkIcon=()=>{g.beginPath();g.moveTo(14,26);g.lineTo(22,26);g.lineTo(32,16);g.lineTo(32,48);g.lineTo(22,38);g.lineTo(14,38);g.closePath();g.fill();
  for(const r of [8,15]){g.beginPath();g.arc(33,32,r,-.8,.8);g.stroke()}};
 const noteIcon=()=>{for(const [x,y] of [[22,45],[42,41]]){g.beginPath();g.arc(x,y,6,0,7);g.fill();g.fillRect(x+3,y-27,4,27)}
  g.beginPath();g.moveTo(25,18);g.lineTo(46,13);g.lineTo(46,20);g.lineTo(25,25);g.closePath();g.fill()};
-// Options menu over any screen: sound, music, language. Its areas replace the screen's, so nothing below can be tapped.
+const speedIcon=()=>{for(const x of [14,34]){g.beginPath();g.moveTo(x,16);g.lineTo(x+18,32);g.lineTo(x,48);g.closePath();g.fill()}};
+const bookIcon=()=>{g.fillRect(8,14,48,38);for(const x of [11,34]){g.fillStyle='#fff0b5';g.fillRect(x,11,20,35);g.fillStyle='#ac7941';for(let j=0;j<3;j++)g.fillRect(x+3,18+j*9,14,3)}};
+// Options menu over any screen: sound, music, speed, notebook, language, version. Its areas replace the screen's, so nothing below can be tapped.
 function menuDraw(){
  areas=[];g.fillStyle='rgba(14,7,2,.72)';g.fillRect(0,0,W,H);
- const w=560,h=640,x=(W-w)/2,y=round((H-h)/2),bw=w-60;
+ const w=560,h=916,x=(W-w)/2,y=round((H-h)/2),bw=w-60;
  panel('scroll',x,y,w,h);
  ink(tx('menu.title'),W/2,y+62,type.heading,P.inkBrown,'center',true);
- const row=(key,yy,label,on,draw)=>button(key,x+30,yy,bw,104,()=>toggle(key),(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);
-  g.save();g.translate(18,20);g.globalAlpha*=on?1:.4;g.fillStyle=g.strokeStyle=P.woodDark;g.lineWidth=4;g.lineCap='round';draw();g.restore();
-  if(!on){g.strokeStyle=P.dmg;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(32,34);g.lineTo(68,70);g.stroke()}
-  ink(label,100,h/2,type.lead,P.woodDark,'left',true);ink(tx(on?'menu.on':'menu.off'),w-28,h/2,type.lead,on?'#245e33':'#912536','right',true)});
+ const row=(key,yy,label,on,draw,action=()=>toggle(key),val=tx(on?'menu.on':'menu.off'))=>button(key,x+30,yy,bw,96,action,(w,h,down)=>{panel(down?'buttonDown':'button',0,0,w,h);
+  g.save();g.translate(18,16);g.globalAlpha*=on?1:.4;g.fillStyle=g.strokeStyle=P.woodDark;g.lineWidth=4;g.lineCap='round';draw();g.restore();
+  if(!on){g.strokeStyle=P.dmg;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(32,30);g.lineTo(68,66);g.stroke()}
+  ink(label,100,h/2,type.lead,P.woodDark,'left',true);ink(val,w-28,h/2,type.lead,on?'#245e33':'#912536','right',true)});
  row('snd',y+110,tx('menu.sound'),data.snd,spkIcon);
- row('mus',y+226,tx('menu.music'),data.mus,noteIcon);
- ink(tx('menu.lang'),W/2,y+372,type.lead,P.inkBrown,'center',true);
- ['pt','en'].forEach((l,i)=>button('lang-'+l,x+30+i*(bw/2+6),y+404,bw/2-6,104,()=>{data.lang=l;pickLang(l);save()},(w,h,down)=>{
+ row('mus',y+212,tx('menu.music'),data.mus,noteIcon);
+ row('speed',y+314,tx('menu.speed'),true,speedIcon,changeSpeed,speed+'×');
+ row('book',y+416,tx('btn.book'),true,bookIcon,seq?null:()=>{menuOpen=false;visitBook(book.unread?4:0)},'');// as with J, not in the middle of a room
+ if(book.unread&&!seq)newSeal(x+w-62,y+464);
+ ink(tx('menu.lang'),W/2,y+546,type.lead,P.inkBrown,'center',true);
+ ['pt','en'].forEach((l,i)=>button('lang-'+l,x+30+i*(bw/2+6),y+574,bw/2-6,96,()=>{data.lang=l;pickLang(l);save()},(w,h,down)=>{
   panel(down||LANG===l?'buttonDown':'button',0,0,w,h);fitted(tx('lang.'+l),w/2,h/2,w-30,type.lead,LANG===l?'#245e33':P.woodDark,'center')}));
+ button('news',x+30,y+684,bw,88,()=>{menuOpen=false;newsOpen=true},(w,h,down)=>linkText(w,h,verLabel()+' · '+tx('news.title'),type.body,down));
  button('menu-x',x+30,y+h-112,bw,92,()=>{menuOpen=false},(w,h,down)=>plate(w,h,tx('menu.close'),'',down));
  for(const [ox,oy,ow,oh] of [[0,0,W,y],[0,y+h,W,H-y-h],[0,y,x,h],[x+w,y,W-x-w,h]])areas.push({x:ox,y:oy,w:ow,h:oh,key:'menu-out',action:()=>{menuOpen=false}})// a tap outside the panel closes it
 }
@@ -4326,8 +4338,8 @@ function frontPage(bottom,first){
   fitted(tx('title'),360,y+54,596,54,'#58281a');
   sash(360,y+122,302,66,'#db9f43');
   ink(tx('intro.sub'),360,y+123,28,'#ffecb4','center',true);
-  for(const x of [126,594])icon(g,'neutro',x,y+122,80);
-  ink(tx('intro.first'),360,y+191,28,P.inkBrown,'center',true);
+  for(const x of [126,594])icon(g,run.el,x,y+122,80);
+  fitted(tx('intro.first',{i:(run.ch|0)+1,nm:biomes[run.el][0]}),360,y+191,596,28,P.inkBrown);
   trail(y+256);
   fitted(gifts[run.gift]?.[1]||tx('intro.follow'),360,y+328,608,26,P.text)
  }else{
@@ -4423,7 +4435,7 @@ function diaryDraw(bottom=DY+DH,event=false){
    if(xp)chips.unshift(['+'+xp+' XP','xp']);chips.splice(3);
    let cx=0,rows=chips.length?1:0;
    const pos=chips.map(c=>{const w=min(TW,textW(chipText(c[0]),type.note,'bold')+28+(c[2]?40:0));if(cx+w>TW&&cx){rows++;cx=0}const r=[cx,rows-1,w];cx+=w+10;return r});
-   const p={lines,chips,pos,y:hh-pad};hh+=lines.length*line+rows*chipStep;return p
+   const p={lines,chips,pos,y:hh-pad-14};hh+=lines.length*line+rows*chipStep;return p
   });
   Object.assign(gr,{day,treasure,h:hh});
   total+=gr.h+(total?gap:0)
@@ -4480,27 +4492,11 @@ function visitBook(page=0){
  if(book.unread){book.unread=false;save()}
  openJournal(page)
 }
-function bookButton(x,y,w,h){
- button('book',x,y,w,h,()=>visitBook(book.unread?4:0),(w,h,down)=>{
-  panel(down?'buttonDown':'button',0,0,w,h);
-  const compact=w<100,cx=w/2,cy=h/2-(compact?0:11);
-  g.fillStyle='#55271b';g.fillRect(cx-34,cy-20,68,46);
-  for(const d of [-1,1]){
-   g.fillStyle='#fff0b5';g.fillRect(cx+(d<0?-30:2),cy-25,28,44);
-   g.fillStyle='#ac7941';for(let j=0;j<3;j++)g.fillRect(cx+(d<0?-25:7),cy-15+j*9,18,3)
-  }
-  if(!compact)fitted(tx('btn.book'),cx,h-24,w-18,23,P.woodDark);
-  if(!compact&&book.unread){drawSeal(g,P.wax,cx+34,cy-14,18,null);ink('!',cx+34,cy-13,25,'#fff3cf','center',true)}
- })
-}
 function bigButton(){
  const won=seq?.fight?.won,locked=fighting()||hero.dead,dim=locked&&!won;
  const nx=run.step%10+1,label=hero.dead||dim||seq?tx(hero.dead?'btn.fallen':dim?'btn.fighting':!won?'btn.skip':'btn.go'):nx===10?tx('btn.boss'):tx('btn.goRoom',{n:nx});
  const action=run.dead||run.won||locked||(!seq&&choices(run))?null:go;
- const split=!seq&&!run.dead&&!run.won;
- if(split)bookButton(12,BY,142,BH);
- const x=split?162:12;
- button('advance',x,BY,W-x-12,BH,action,(w,h,down)=>plate(w,h,label,split?nextGoal():'',down||dim,dim),{lit:locked,alpha:locked&&won ? .7 : 1})
+ button('advance',12,BY,W-24,BH,action,(w,h,down)=>plate(w,h,label,!seq&&!run.dead&&!run.won?nextGoal():'',down||dim,dim),{lit:locked,alpha:locked&&won ? .7 : 1})
 }
 // The prompt and both actions share one measured section at the thumb edge.
 const optIcons={viajante:['aid','trail'],altar:['sp','trail'],forja:['martelo','trail'],ponte:['xp','trail'],fonte:['cup','flask'],mercador:['vigor','forca'],ninho:['chest','trail'],cadinho:[,'trail'],raiz:[,'trail'],corvo:[,'trail'],pedra:[,'vigor']};// a gained power shows its own icon
@@ -4625,7 +4621,6 @@ function cardModal(c,p,{rows,gap,head,treasure,w,body,line,chest}){
  const prompt=tx('card.prompt');
  const sub=p.elite?tx('card.eliteSub'):chest?prompt:p.type==='level'?tx('hud.level',{n:run.lvl})+' · '+prompt:c[1];
  ink(sub,360,ty+head*.355,min(type.body,454*type.body/textW(sub,type.body)), '#ffedcd','center',false,3);
- bookButton(604,y0-head/2-43,86,86);
  let y=y0;
  rows.forEach(({title,id,cd,sw,tX,tw,labels,lines,cols,own,th,h,hint,short,hv,cl},i)=>{
   const a=outCubic((t-.05*i)/.34),swap=cd?.kind==='pswap';
@@ -4707,11 +4702,6 @@ function coinBadge(x,y,n,size=26,paper=false){
  if(paper)ink(String(n),x+40,y+1,size,'#6b4a06','left',true);else ink(String(n),x+44,y+1,size,'#ffe8a8','left',true,4)
 }
 const sold=k=>shop[k][0]+' · '+shop[k][1],ARMS=Object.keys(weapons),capped=k=>campLv(camp,k)>=(shop[k]?.[5]??Infinity);
-// The cheapest upgrade: what the coins buy now, or how many are missing.
-function nextBuy(){
- const k=Object.keys(shop).filter(k=>!capped(k)&&!locked(camp,k)).sort((a,b)=>price(camp,a)-price(camp,b))[0],p=price(camp,k);
- return camp.coins>=p?[tx('camp.canBuy',{s:sold(k)}),tx('camp.coinsP',{n:p}),true]:[tx('camp.needFor',{n:p-camp.coins}),sold(k),false]
-}
 let campSel=null,campMsg=null;
 const campCh=()=>Math.min(camp.open-1,campSel??run?.ch??camp.open-1);
 function shopBuy(k){
@@ -4720,15 +4710,17 @@ function shopBuy(k){
  campMsg={at:now,k,text:shop[k][1]};save();SND.play('level');coinFx(x,y);ring(x,y,P.gold,90,{top:true});return true
 }
 function pickArm(w){Object.assign(camp,pickWpn(camp,w));campMsg={at:now,k:w,text:armTxt(w)};save();SND.play('pick');return true}
-function depart(){if(!data.atCamp)return;campMsg=null;fresh(takeSeed(),campCh());if(!data.tips)tipStep=0;SND.play('step')}
+function depart(){if(!data.atCamp)return;campMsg=null;fresh(takeSeed(),campCh());if(!data.tips){data.tip=tipStep=0;save()}SND.play('step')}
 function toCamp(){if(!(run.dead||run.won))return;campSel=run.ch;data.atCamp=true;deathAt=null;hero.dead=false;fx=[];floats=[];banner=null;save()}
-function retry(){if(!(run.dead||run.won))return;fresh(takeSeed(),run.ch)}
 function goOnRun(){const n=goOn(run,camp);if(n){fresh(n.seed,n.ch,n);SND.play('step')}}// the same intro as a new run, with powers and life carried over
 const lockIcon=(x,y)=>{g.strokeStyle='#d8c49a';g.lineWidth=5;g.beginPath();g.arc(x,y-8,11,PI,0);g.stroke();g.fillStyle='#d8c49a';rr(x-16,y-6,32,24,4);g.fill()};
 // A única fonte das versões: o jogo mostra-as no acampamento e o build.cjs escreve ..\VERSOES.md com elas.
 // A mais recente em cima, até 3 linhas curtas cada, na voz de quem joga. A data é a da publicação.
 // Conteúdo novo sobe o número do meio (0.5). Só correções sobem o último (0.4.2). A 1.0 fica por decidir.
 const VERSIONS=[
+{v:'0.5',date:'2026-12-24',
+ pt:['Quando vences, vês a vida com que segues e a que resistem os próximos inimigos. Quando perdes, vês o que te falta para melhorar na Forja.','Os ecrãs têm menos botões. O Caderno está no menu e mostra os poderes e as combinações certos.','A velocidade só aparece nas lutas. Também a podes mudar no menu.'],
+ en:['When you win, you see the health you go on with and what the next foes resist. When you lose, you see what you need for your next upgrade.','Screens have fewer buttons. The Notebook is in the menu and shows the right powers and combos.','The speed button only shows in fights. You can also change it in the menu.']},
 {v:'0.4.1',date:'2026-12-22',
  pt:['Quando a Fénix te levanta, vês a vida que ela te devolve.','Em inglês, o jogo passa a chamar-se Foxygo.'],
  en:['When the Phoenix lifts you up, you see the health it gives back.','In English, the game is now called Foxygo.']},
@@ -4750,6 +4742,7 @@ if(typeof module!=='undefined')module.exports=VERSIONS;
 // The version in the camp strip opens what changed, newest first. Its areas replace the camp's.
 let newsOpen=false;
 const newsDate=d=>{const [y,m,n]=d.split('-');return +n+' '+tx('news.months').split(' ')[m-1]+' '+y};
+const verLabel=()=>'v'+VERSIONS[0].v+' · '+newsDate(VERSIONS[0].date).slice(0,-5);
 function newsDraw(){
  areas=[];g.fillStyle='rgba(14,7,2,.72)';g.fillRect(0,0,W,H);
  const w=656,x=(W-w)/2,close=()=>{newsOpen=false},rows=[];let h=236;
@@ -4770,8 +4763,9 @@ let forjaOpen=false;
 // Forja weapon line, as multipliers of the sword: damage per blow, seconds per blow, damage per second, energy per blow (when not ×1)
 const armTxt=w=>{const a=weapons[w],x=T.wx5[w]??a[3],sec=(a[2]-(w==='espada'?min(shop.rit[5],camp.rit|0):0))/10,e=a[6]??1,n=v=>String(+v.toFixed(2)).replace('.',isEn()?'.':',');
  return [tx('arm.dmg')+' ×'+n(x),n(sec)+' s',tx('arm.dps',{n:round(attack(expedition(1,{},camp,campCh()))*x/sec)}),...(e!==1?[tx('arm.en')+' ×'+n(e)]:[]),...(a[5]?.pierce?[tx('arm.pierce')]:[])].join(' · ')};
-const affordable=()=>Object.keys(shop).filter(k=>!capped(k)&&!locked(camp,k)&&!(weapons[k]&&campLv(camp,k))&&camp.coins>=price(camp,k)).length;
-const guardLine=G=>tx(G.the==='a'?'camp.bossA':'camp.boss',{n:G.name});
+const buyable=()=>Object.keys(shop).filter(k=>!capped(k)&&!locked(camp,k)&&!(weapons[k]&&campLv(camp,k)));
+const affordable=()=>buyable().filter(k=>camp.coins>=price(camp,k)).length;
+const guardLine=(G,k='camp.boss')=>tx(k+(G.the==='a'?'A':''),{n:G.name});
 function campScreen(){
  const ch=campCh(),el=chapters[ch],sh=round(H*.19),gy=sh-20,fx=470;
  g.save();g.beginPath();g.rect(0,0,W,sh);g.clip();
@@ -4785,9 +4779,9 @@ function campScreen(){
  const gr=g.createLinearGradient(0,0,0,120);gr.addColorStop(0,'#160d13ed');gr.addColorStop(1,'#29182500');g.fillStyle=gr;g.fillRect(0,0,W,120);
  fitted(tx('camp.title'),24,36,280,type.heading,'#fff3cf','left',5);
  coinBadge(18,98,camp.coins,30);
- bookButton(424,8,88,64);controls();
+ controls();
  g.strokeStyle=P.woodDark;g.lineWidth=6;g.strokeRect(3,3,W-6,sh-6);g.strokeStyle=P.brass;g.lineWidth=2;g.strokeRect(7,7,W-14,sh-14);
- const ver='v'+VERSIONS[0].v+' · '+newsDate(VERSIONS[0].date).slice(0,-5),vw=textW(ver,22)+28;
+ const ver=verLabel(),vw=textW(ver,22)+28;
  button('news',0,sh-94,vw+28,94,()=>{newsOpen=true;SND.play('pick')},(w,h)=>{g.fillStyle='rgba(14,7,2,.55)';rr(12,h-54,vw,38,10);g.fill();ink(ver,12+vw/2,h-34,22,'#ffe8ae','center')});
  // the journey: six dungeons on a snaking path, 1-3 left to right, 4-6 back
  const lvl=chapterLevel(camp,ch),[nm,hint]=biomes[el],lines=wrap(hint,620,22).slice(0,4),boss=nextGuard(ch),rule=wrap(boss.abil+': '+boss.text,620,20),cardH=176+lines.length*30+rule.length*26;
@@ -4817,7 +4811,7 @@ function campScreen(){
  fitted(nm,W/2,y0+46,W-110,type.heading,P.inkBrown,'center');
  lines.forEach((l,j)=>ink(l,W/2,y0+90+j*30,22,P.text,'center'));
  const yb=y0+100+lines.length*30;
- ink(guardLine(boss),W/2,yb+4,24,P.inkBrown,'center',true);
+ ink(guardLine(boss,'camp.bossNow'),W/2,yb+4,24,P.inkBrown,'center',true);
  rule.forEach((l,j)=>ink(l,W/2,yb+35+j*26,20,P.text,'center'));
  ink(biomeLabel(ch+1,lvl)+(camp.wins[ch]?tx('camp.won',{n:camp.wins[ch]}):''),W/2,yb+40+rule.length*26,20,P.textDim,'center');
  // one way in, and the Forja with how many buys the coins pay for now
@@ -4826,7 +4820,7 @@ function campScreen(){
  button('forja',W-12-fw,BY,fw,BH,()=>{forjaOpen=true;SND.play('pick')},(w,h,down)=>{
   panel(down?'buttonDown':'button',0,0,w,h);icon(g,'atk',w/2,h/2-14,46);fitted(tx('camp.forja'),w/2,h-24,w-24,type.note,P.woodDark,'center');
   if(n){drawSeal(g,'#2f8a3e',w-22,22,20,null);ink(String(n),w-22,23,24,'#fff3cf','center',true)}});
- if(forjaOpen)forjaDraw();if(newsOpen)newsDraw();
+ if(forjaOpen)forjaDraw();
  drawFx(true);drawFloats(true)
 }
 // The Forja: a sheet over the camp, its areas replace the camp's. Espada, Raposa and Armas, one row per buy.
@@ -4869,7 +4863,7 @@ function forjaRow(k,x,y,w,h){
   if(!ok){g.fillStyle='rgba(60,40,20,.4)';rr(px,12,bw,h-24,10);g.fill()}
  },{lit:true})
 }
-// Victory or defeat: what happened, the coins, the progress and the next step. Rewards were banked in the model (settle).
+// The end of a run. Victory: what you won, who waits next, go on or back. Rewards were banked in the model (settle).
 function endScreen(){
  const t=now-deathAt,won=!!run.won;
  if(!won){g.save();g.globalCompositeOperation='saturation';g.globalAlpha=clamp(t);g.fillStyle='#808080';g.fillRect(0,0,W,H);g.restore()}
@@ -4877,70 +4871,62 @@ function endScreen(){
  areas=[];
  const q=outBack((t-1.1)/.5);if(q<=0)return;
  if(!won)return lostCard(t,q);
- const lines=wrap(run.log.at(-1)?.text||'',544,type.body),nm=biomes[run.el][0];
- const gift=run.v===4&&Object.values(feats).find(f=>f.id===book.next[0]),found=run.found||[];
- const h=930+lines.length*34,y=round((H-h)/2);
+ const nx=canGoOn(run)?goOn(run,camp):null,G=nx&&guardOf(nx);// going on: the life the fox enters with and who waits there
+ const gift=run.v===4&&Object.values(feats).find(f=>f.id===book.next[0]),found=run.v===4&&combos[run.found?.[0]],ch=chapters[run.unlock],pw=run.unlock>0&&PEL[run.unlock];
+ // the prizes, one icon each: [icon, name, what it is]
+ const won3=[['coin','+'+(run.coins||0),tx('end.pCoins')],ch&&[ch,biomes[ch][0],tx('end.pCh')],pw&&[pw,elName(pw).replace(/^./,c=>c.toUpperCase()),tx('end.pPw')],
+  gift?[gift.id==='fogo'||specials[gift.id]?spIcon(gift.id):gift.id,gift.reward,tx('end.pGift')]:found&&[found.icon,found.name,tx('end.pCombo')]].filter(Boolean);
+ const h=nx?898:506,y=round((H-h)/2),cw=min(190,572/won3.length);
  g.save();g.translate(360,y+h/2);g.scale(q,q);g.translate(-360,-h/2);
  panel('scroll',42,0,636,h);
  drawSeal(g,'#b8862a',360,84,46,run.el);
  ink(tx('fx.win'),360,171,56,'#7a5608','center',true);
- lines.forEach((l,j)=>ink(l,360,231+j*34,type.body,P.text,'center'));
- const base=231+lines.length*34;
- fitted(tx('end.beaten',{nm}),360,base+35,548,34,P.inkBrown);
- const B=base;// coins of this run and the total after banking
- {const label=tx('end.coins',{n:run.coins||0}),w=textW(label,30,true)+40;coinBadge(360-w/2-14,B+92,label,30,true)}
- fitted(tx('end.total',{n:camp.coins}),360,B+140,548,type.body,P.inkBrown);
- g.fillStyle='#aa7546';g.fillRect(152,B+172,416,3);
- // progress: a new chapter, or what the next win will open
- const opened=run.unlock>=0?run.unlock:-1;
- const pw=opened>0&&PEL[opened]?' · '+tx('end.newPw',{e:elName(PEL[opened])}):'';// the power element that win opened (pels)
- const prog=opened>=0?tx('end.newCh',{nm:biomes[chapters[opened]][0]})+pw:won?tx('end.repeat',{l:chapterLevel(camp,run.ch)}):run.ch+1<camp.open?tx('end.open',{n:run.ch+2}):tx('end.beat',{n:min(chapters.length,run.ch+2)});
- if(opened>=0){halo(360,B+214,250,40,'#efa634',.35+.1*sin(now*5))}
- fitted(prog,360,B+214,548,30,opened>=0?'#882a22':'#315736');
- const [a,b,ok]=nextBuy();
- fitted(a,360,B+262,548,26,ok?'#245e33':P.text);fitted(b,360,B+296,548,26,ok?'#245e33':P.textDim);
- // a discovery, the gift the feats opened or the kills
- const nextG=canGoOn(run)&&guardOf(goOn(run,camp));// going on: who waits there, before choosing
- if(nextG){
-  g.save();g.beginPath();g.rect(80,B+316,130,96);g.clip();drawEnemy(g,nextG.art,nextG.el,145,B+408,max(1,floor(90/foeTop[nextG.art])),'idle',now);g.restore();
-  fitted(guardLine(nextG),400,B+334,400,26,'#882a22');
-  wrap(nextG.abil+': '+nextG.text,400,20).forEach((l,j)=>ink(l,400,B+362+j*23,20,P.text,'center'))
- }else{
-  const iconId=gift?.icon||(found[0]?combos[found[0]].icon:weapons[wpn(run)]?wpn(run):'espada');
-  icon(g,iconId,150,B+356,64);
-  fitted(gift?tx('end.gift',{r:gift.reward}):found.length?tx('end.found',{c:combos[found[0]].name}):((run.kills??0)===1?tx('end.kill1'):tx('end.kills',{n:run.kills??0})),400,B+356,430,28,'#882a22');
+ won3.forEach(([ic,name,what],i)=>{const x=360+(i-(won3.length-1)/2)*cw;
+  halo(x,248,60,46,'#efa634',.3);
+  if(ic==='coin'){g.save();g.translate(x,248);g.scale(2,2);coinBadge(-14,0,'',1,true);g.restore()}else icon(g,ic,x,248,64);
+  fitted(name,x,306,cw-12,30,P.inkBrown);ink(what,x,338,22,P.text,'center')});
+ if(nx){
+  g.fillStyle='#aa7546';g.fillRect(152,368,416,3);
+  g.save();g.beginPath();g.rect(72,380,150,126);g.clip();drawEnemy(g,G.art,G.el,147,500,max(2,floor(112/foeTop[G.art])),'idle',now);g.restore();
+  fitted(guardLine(G),436,424,390,28,'#882a22');
+  // what the foes there resist and fear, in red when it is what the fox carries; the guardian's trick is in the camp and the notebook
+  const weak=paths.find(e=>mult(e,nx.el)>1),nr=Object.keys(nx.powers).filter(p=>POWERS[p].el===nx.el&&/dano|veneno/.test(PFX[p])).length;
+  let cx=244;for(const [k,e,bad] of [['resist',nx.el,nr],['weak',weak,0]]){const s=tx('end.'+k),w=textW(s,24,true)+76;
+   if(bad){g.fillStyle='#912536';rr(cx,446,w,52,12);g.fill()}
+   ink(s,cx+14,472,24,bad?'#fff3cf':P.text,'left',true);icon(g,e,cx+w-34,472,42);cx+=w+14}
+  fitted(tx(nr?nr>1?'end.carryR':'end.carryR1':'end.carry',{n:nr,e:elName(nx.el)}),360,536,548,26,nr?'#912536':P.inkBrown);
+  const m=maxHp(nx);
+  ink(tx('end.enter'),86,579,26,P.inkBrown,'left',true);
+  if(nx.hp>run.hp)ink(tx('end.heal',{n:nx.hp-run.hp}),634,579,26,'#245e33','right',true);
+  bar('hp',86,598,548,42,nx.hp/m,0,0);
+  ink(nx.hp+'/'+m,360,619,28,'#fff3cf','center',true,5)
  }
  g.restore();
- if(t>=1.6&&canGoOn(run)){// C-2: go on to the next chapter (primary) or back to the camp, where the Forja is · {a}: the biome's 'da'/'do' minus the d (PT only)
-  const nx=(run.chain|0)+1,sub=tx('end.goOnSub',{c:round(T.chainCoin*nx*100),h:round(T.chainHeal*100)});
-  halo(360,y+h-188,300,56,'#efa634',.25+.08*sin(now*4));
-  button('goon',72,y+h-238,576,100,goOnRun,(w,h,down)=>plate(w,h,tx('end.goOn',{nm:biomes[chapters[run.ch+1]][0],a:biomes[chapters[run.ch+1]][2].slice(1)}),sub,down,false,150));
-  bookButton(72,y+h-128,150,96);
-  button('camp',232,y+h-128,416,96,toCamp,(w,h,down)=>plate(w,h,tx('end.back'),tx('end.backSub'),down))
- }else if(t>=1.6){
-  button('camp',72,y+h-238,284,100,toCamp,(w,h,down)=>plate(w,h,tx('camp.title'),'',down));
-  button('end-forja',364,y+h-238,284,100,()=>{toCamp();forjaOpen=true},(w,h,down)=>plate(w,h,tx('end.forja'),'',down));
-  bookButton(72,y+h-128,150,96);
-  button('retry',232,y+h-128,416,96,retry,(w,h,down)=>plate(w,h,tx('end.retry'),guardLine(nextGuard(run.ch)),down))
- }
+ if(t<1.6)return;
+ if(!nx)return button('camp',72,y+h-138,576,100,toCamp,(w,h,down)=>plate(w,h,tx('end.back'),'',down));
+ // C-2: go on to the next chapter (primary) or back to the camp, where the Forja is · {a}: the biome's 'da'/'do' minus the d (PT only)
+ const to=biomes[nx.el],sub=tx('end.goOnSub',{c:round(T.chainCoin*nx.chain*100)});
+ halo(360,y+h-170,300,60,'#efa634',.25+.08*sin(now*4));
+ button('goon',72,y+h-230,576,112,goOnRun,(w,h,down)=>plate(w,h,tx('end.goOn',{nm:to[0],a:to[2].slice(1)}),sub,down,false,150));
+ button('camp',160,y+h-108,400,88,toCamp,(w,h,down)=>linkText(w,h,tx('end.back'),28,down))
 }
-// A defeat: one short scroll with where the fox got to, the blow that downed it, the coins, and one way back to the camp.
+// A defeat: where the fox got to, the blow that downed it, the coins, the cheapest buy at the Forja, and one way back to the camp.
 function lostCard(t,q){
- const nm=biomes[run.el][0],lf=run.lastFight?.killer?run.lastFight:null,G=lf&&run.step===10?guardOf(run):null,rule=G?wrap(G.abil+': '+G.text,548,22):[],dy=rule.length*28+(G?8:0),h=(lf?540:470)+dy,y=round((H-h)/2);
+ const nm=biomes[run.el][0],lf=run.lastFight?.killer?run.lastFight:null,h=lf?544:504,y=round((H-h)/2);
  g.save();g.translate(360,y+h/2);g.scale(q,q);g.translate(-360,-h/2);
  panel('scroll',42,0,636,h);
  drawSeal(g,P.wax,360,84,46,'boss');
  ink(tx('btn.fallen'),360,171,56,'#912532','center',true);
  fitted(tx('end.reached',{nm,d:run.step}),360,228,548,30,P.inkBrown);
  if(lf){
-  const k=lf.killer,dt=k.dt,mx=i=>lf.foes?.[i]||[k.foe||'','?'];
+  const k=lf.killer,dt=k.dt;
   const blow=k.ab?abil[k.ab]:k.burst?tx('fx.burst'):k.counter?tx('end.counter'):k.type==='poison'?tx(dt==='fogo'?'end.burn':'end.poison'):dt&&dt!=='fisico'?tx('end.hitEl',{e:elName(dt)}):tx('end.hit');
-  fitted(tx('end.killer',{f:foeName(k.foe||mx(k.i)[0]),g:blow,n:k.n}),360,268,548,28,'#912532');
-  const left=(k.lives||[]).map((l,i)=>l>0?foeName(mx(i)[0])+' '+l+'/'+mx(i)[1]:'').filter(Boolean).join(' · ');
-  fitted(tx('end.left',{l:left}),360,302,548,24,P.text);
-  rule.forEach((l,j)=>ink(l,360,338+j*28,22,P.inkBrown,'center'));// what the guardian does, for the next try
+  fitted(tx('end.killer',{f:foeName(k.foe||lf.foes?.[k.i]?.[0]||''),g:blow,n:k.n}),360,268,548,28,'#912532')
  }
- {const label=tx('end.coins',{n:run.coins||0}),w=textW(label,30,true)+40;coinBadge(360-w/2-14,(lf?352:284)+dy,label,30,true)}
+ const cy=lf?322:282,label=tx('end.coins',{n:run.coins||0});
+ coinBadge(360-(textW(label,30,true)+40)/2-14,cy,label,30,true);
+ const k=buyable().sort((a,b)=>price(camp,a)-price(camp,b))[0],miss=price(camp,k)-camp.coins;// health has no cap, so there is always one
+ fitted(tx(miss>0?'end.forjaMiss':'end.forjaOk',{k:weapons[k]?.[0]||tx('camp.k.'+k),n:miss}),360,cy+48,548,28,miss>0?P.inkBrown:'#245e33');
  g.restore();
  if(t>=1.6)button('camp',72,y+h-138,576,100,toCamp,(w,h,down)=>plate(w,h,tx('end.back'),'',down))
 }
@@ -4992,7 +4978,7 @@ function titleCard({intro,nm,lines,h}){
 let journalOpen=false;
 const journalTabs=[
  ['Raposa','espada','Equipamento','Fox','Gear'],['Fauna','boss','Bestiário','Fauna','Bestiary'],
- ['Relíquias','dente','Relíquias','Relics','Relics'],['Combos','raio','Combinações','Combos','Combos'],
+ ['Poderes','sp_fogo','Poderes','Powers','Powers'],['Combos','raio','Combinações','Combos','Combos'],
  ['Feitos','cup','Feitos','Feats','Feats'],['Viagens','trail','Últimas jornadas','Trips','Recent journeys']
 ];
 const journal={page:0,sel:0,previous:false,items:[],caption:'',columns:4};
@@ -5008,6 +4994,7 @@ function closeJournal(){
 }
 function journalPage(page){
  const book=data.book||{},active=activeCombos(run),R=reson(run);
+ const now5=run?.v!==4,mine=[...(run.combos||[]),...(camp.combos||[])];// v 5 has powers and power combos; relics and gear combos are v 4
  const items=[],add=o=>items.push(o);
  const discovered=(key,id)=>!!book[key]?.includes(id);
  let caption='';
@@ -5032,10 +5019,14 @@ function journalPage(page){
   for(const [el,group] of [...Object.entries(roster),...Object.entries(roster2).map(([el,b])=>[el,[,,b]])])group.forEach(([art,label],i)=>{
    const known=discovered('foes',label),boss=i===2,G=boss&&guardOf({el,g2:group.length>2&&!group[0]});
    add({art,el,known,name:known?foeName(label):boss?pe('Guardião por descobrir','Guardian not found yet'):pe('Criatura por descobrir','Creature not found yet'),
-    tag:biomes[el][0],text:known?(boss?G.abil+': '+G.text:biomes[el][1]):boss?pe('Chega ao último dia desta região.','Reach the last day of this region.'):pe('Explora o trilho desta região.','Explore the trail of this region.')})
+    tag:biomes[el][0],text:known?(boss?G.abil+': '+G.text:biomes[el][1]):boss?pe('Chega à última sala desta região.','Reach the last room of this region.'):pe('Explora o trilho desta região.','Explore the trail of this region.')})
   });
   break;
  case 2:
+  if(now5){caption=pe('Os poderes que saem nas cartas. Cada guardião abre mais.','The powers cards can offer. Each guardian opens more.');
+   for(const [id,P] of Object.entries(POWERS)){const els=pels(camp),known=!els||P.el==='neutro'||els.includes(P.el);
+    add({icon:hasIc(id)?id:P.el,name:P.name,known,equipped:!!rankOf(run,id),tag:known?elName(P.el).replace(/^./,c=>c.toUpperCase()):pe('Por abrir','Not open yet'),text:ptext(id,1)})}
+   break}
   caption=pe('Procura nos baús e vence guardiões.','Search chests and beat guardians.');
   for(const [id,r] of Object.entries(relics)){
    const equipped=has(run,id),known=equipped||discovered('relics',id);
@@ -5043,6 +5034,12 @@ function journalPage(page){
   }
   break;
  case 3:
+  if(now5){caption=pe('Junta os poderes certos na mesma jornada.','Gather the right powers in one run.');const on=powerCombos(run);
+   for(const [id,o] of Object.entries(PCOMBOS)){const equipped=on.includes(id),known=equipped||mine.includes(id),src=POWERS[o.need[0]];
+    add({icon:src?(hasIc(o.need[0])?o.need[0]:src.el):'carga',name:pcName(id),known,equipped,tag:equipped?pe('Ativa','Active'):known?pe('Descoberta','Found'):pe('Por descobrir','Not found yet'),
+     hint:[...o.need.map(p=>POWERS[p].name),...(o.w?[o.w.map(w=>weapons[w][0]).join(pe(' ou ',' or '))]:[]),...(o.res?[pe('3 poderes do mesmo elemento','3 powers of one element')]:[])].join(' + '),
+     text:tx('pco.'+id).replace(/^./,c=>c.toUpperCase())+'.'})}
+   break}
   caption=pe('Junta as peças e testa a combinação em combate.','Gather the pieces and test the combo in a fight.');
   for(const [id,c] of Object.entries(combos)){
    const equipped=active.includes(id),known=discovered('combos',id);
@@ -5059,9 +5056,9 @@ function journalPage(page){
   }
   break;
  case 5:
-  caption=book.history?.length?pe('Recorde · Dia ','Best · Day ')+data.best:pe('Ainda não terminaste uma jornada.',"You haven't finished a journey yet.");
+  caption=book.history?.length?pe('Recorde · Sala ','Best · Room ')+data.best:pe('Ainda não terminaste uma jornada.',"You haven't finished a journey yet.");
   for(const [i,h] of (book.history||[]).slice(0,12).entries()){
-   add({known:true,icon:h.el,number:i+1,name:pe('Dia ','Day ')+h.day+' · '+biomes[h.el][0],tag:pe('Bioma ','Region ')+h.biome,
+   add({known:true,icon:h.el,number:i+1,name:pe('Sala ','Room ')+h.day+' · '+biomes[h.el][0],tag:pe('Bioma ','Region ')+h.biome,
     text:weapons[h.wpn][0]+' · '+specials[h.sp][0]})
   }
   break
@@ -5076,7 +5073,7 @@ function journalPage(page){
    if(!active.length)items[i].hint=gifts[gift][1]
   }
  }
- if(page===3&&start<0&&partner){
+ if(page===3&&!now5&&start<0&&partner){
   const change=weapons[partner]?{wpn:partner}:specials[partner]?{sp:partner}:{rel:[...(run.rel||[]),partner]};
   const next=activeCombos({...run,...change});
   const options=Object.keys(combos);
@@ -5185,11 +5182,11 @@ function scenery(){
  surround.biome=key;surround.hidden=!key;
  if(key)drawBiome(surround.getContext('2d'),key,0,0,surround.width,surround.height,0,0)
 }
-function render(){drawScreen();if(tipOn())tipDraw();if(menuOpen)menuDraw()}
+function render(){drawScreen();if(tipOn())tipDraw();if(menuOpen)menuDraw();if(newsOpen)newsDraw()}
 // UI-2 first-run tips: three cards, one per tap of "Percebi"; data.tips keeps them from coming back
 let tipStep=-1;
 const tipOn=()=>tipStep>=0&&!data.atCamp&&!journalOpen;
-function tipNext(){if(++tipStep>2){tipStep=-1;data.tips=1;save()}}
+function tipNext(){if(++tipStep>2){tipStep=-1;data.tips=1;delete data.tip}else data.tip=tipStep;save()}
 function tipDraw(){
  areas=[];g.fillStyle='rgba(14,7,2,.66)';g.fillRect(0,0,W,H);
  const lines=wrap(tx('tip.'+tipStep),540,type.lead,true),w=640,h=300+lines.length*44,x=(W-w)/2,y=round((H-h)/2);
@@ -5263,7 +5260,7 @@ cv.addEventListener('pointerup',e=>{
 });
 cv.addEventListener('pointercancel',()=>{press.key='';diary.drag=null});
 cv.addEventListener('pointerleave',()=>{hover=''});
-cv.addEventListener('wheel',e=>{e.preventDefault?.();if(journalOpen||menuOpen)return;diary.v-=e.deltaY*6;diary.top=false},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault?.();if(journalOpen||menuOpen||newsOpen)return;diary.v-=e.deltaY*6;diary.top=false},{passive:false});
 document.addEventListener('keydown',e=>{
  if(e.repeat)return;SND.wake();
  if(menuOpen){if(e.key==='Escape')menuOpen=false;render();return}// keys never reach the game under the menu
@@ -5284,11 +5281,12 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',fit);
 let prev=0;
-function frame(time){const rdt=prev?clamp((time-prev)/1000,0,.05):0;prev=time;update(paused||menuOpen?0:rdt);render();SND.tick(paused||!!document.hidden,speed);requestAnimationFrame(frame)}
+function frame(time){const rdt=prev?clamp((time-prev)/1000,0,.05):0;prev=time;update(paused||menuOpen||newsOpen?0:rdt);render();SND.tick(paused||!!document.hidden,speed);requestAnimationFrame(frame)}
 // Boot: a run in progress continues; a finished one is banked (once) and shows its summary; otherwise the camp.
 run=data.run||expedition(floor(random()*1e9),book,camp,0);if(!data.run)data.atCamp=true;
 startBest={best:run.previousBest??data.best,deep:data.deep||1};
 if(!data.atCamp&&(run.dead||run.won)){settle(camp,run);deathAt=now-5}
+if(!data.tips&&data.tip>=0&&data.tip<3)tipStep=data.tip;// closed halfway through the tips: go on from the same one
 metric.open(camp.wins);discover();save();syncView();shownProg=view.prog;tl.step=view.step;
 pickLang(data.lang||detectLang());fit();requestAnimationFrame(frame);
 // Test and debug handle.
